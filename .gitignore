@@ -1,7 +1,8 @@
-# Dependencies
+# Dependencies & build staging
 node_modules/
+native/embedded/
 
-# Build output (BingoGenerator.exe exceeds GitHub's 100 MB file limit; build via `npm run build:win`)
+# Build output
 release/
 dist/
 verify_out/

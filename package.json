@@ -6,7 +6,8 @@
   "scripts": {
     "start": "electron ./app",
     "test": "node --test tests/bingo-engine.test.js",
-    "build:win": "node scripts/build-win.js"
+    "build:win": "node scripts/build-single-exe.js",
+    "build:win-electron": "node scripts/build-win.js"
   },
   "devDependencies": {
     "@electron/packager": "^18.4.4",

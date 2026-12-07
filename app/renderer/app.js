@@ -548,9 +548,21 @@
     onSaved: (res) => {
       state.designs = res.designs;
       state.designId = res.id;
+      if (res.designsDir) {
+        state.designsDir = res.designsDir;
+        dom.designsDirHint.innerHTML = '';
+        dom.designsDirHint.appendChild(document.createTextNode('Eigene Designs werden gespeichert in: '));
+        const code = document.createElement('code');
+        code.textContent = state.designsDir;
+        dom.designsDirHint.appendChild(code);
+      }
       renderDesignGallery();
       renderActiveViews();
-      showToast('Design gespeichert und direkt aktiviert!');
+      showToast(
+        'Design gespeichert und direkt aktiviert!',
+        'Ordner öffnen',
+        () => window.bingoApi && window.bingoApi.openDesignsFolder()
+      );
     }
   });
 
@@ -773,6 +785,11 @@
         state.designId = state.designs[0].id;
       }
       if (state.designsDir) {
+        dom.designsDirHint.innerHTML = '';
+        dom.designsDirHint.appendChild(document.createTextNode('Eigene Designs werden gespeichert in: '));
+        const code = document.createElement('code');
+        code.textContent = state.designsDir;
+        dom.designsDirHint.appendChild(code);
         dom.designsDirHint.title = state.designsDir;
       }
       renderDesignGallery();
