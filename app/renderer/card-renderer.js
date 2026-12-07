@@ -527,20 +527,22 @@
       }
     }
 
-    // 3. Optional SVG vector pattern overlay
+    // 3. Pure-vector tiled background pattern (zero <pattern> rasterization blur!)
+    const gridTopY = opts.showColumnHeaders ? geom.colHeaderY : geom.gridY;
+    const gridTotalH = opts.showColumnHeaders ? geom.gridH + geom.colHeaderH : geom.gridH;
     if (bg.pattern && bg.pattern !== 'none') {
-      const patId = `pat-${uid}`;
-      const patDef = Patterns.buildPatternDef(
-        patId,
+      const patBuilt = Patterns.buildPatternLayer(
+        uid,
         bg.pattern,
         bg.patternColor || '#ffffff',
         typeof bg.patternOpacity === 'number' ? bg.patternOpacity : 0.92,
-        bgColor
+        bgColor,
+        CARD_W,
+        CARD_H,
+        { x: geom.gridX, y: gridTopY, w: geom.gridW, h: gridTotalH }
       );
-      if (patDef) {
-        defs.push(patDef);
-        layers.push(`<rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#${patId})"/>`);
-      }
+      if (patBuilt.defs) defs.push(patBuilt.defs);
+      if (patBuilt.markup) layers.push(patBuilt.markup);
     }
 
     // Optional outer print frame (e.g. for Ink Saver / Modern Minimal themes)
@@ -591,16 +593,7 @@
     });
 
     if (titleBox.lines.length > 0) {
-      const titleShadowId = `title-shadow-${uid}`;
       const hasShadow = titleCfg.shadow !== false;
-      if (hasShadow) {
-        defs.push(`
-          <filter id="${titleShadowId}" x="-10%" y="-15%" width="120%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="${esc(titleCfg.shadowColor || '#000000')}" flood-opacity="${titleCfg.shadowOpacity ?? 0.28}"/>
-          </filter>
-        `);
-      }
-
       const titleCenterY = 116;
       const totalTextH = (titleBox.lines.length - 1) * titleBox.lineHeight;
       const firstLineY = titleCenterY - totalTextH / 2 + titleBox.fontSize * 0.34;
@@ -622,6 +615,16 @@
         titleFill = `url(#${tgId})`;
       }
 
+      // Lightweight pure-vector offset shadow behind title (no feDropShadow blur filter)
+      const shadowLinesSvg = hasShadow
+        ? titleBox.lines
+            .map((line, i) => {
+              const y = firstLineY + i * titleBox.lineHeight + 2;
+              return `<text x="${CARD_W / 2 + 1}" y="${y.toFixed(1)}" text-anchor="middle" text-rendering="geometricPrecision" font-family="${esc(titleFont.family)}" font-weight="${esc(titleFont.weight)}" font-size="${titleBox.fontSize.toFixed(1)}" fill="${esc(titleCfg.shadowColor || '#000000')}" opacity="${titleCfg.shadowOpacity ?? 0.22}"${letterSpacing}>${esc(line)}</text>`;
+            })
+            .join('\n')
+        : '';
+
       const titleLinesSvg = titleBox.lines
         .map((line, i) => {
           const y = firstLineY + i * titleBox.lineHeight;
@@ -629,9 +632,7 @@
         })
         .join('\n');
 
-      layers.push(
-        `<g class="bingo-title"${hasShadow ? ` filter="url(#${titleShadowId})"` : ''}>${titleLinesSvg}</g>`
-      );
+      layers.push(`<g class="bingo-title">${shadowLinesSvg}${titleLinesSvg}</g>`);
     }
 
     // 6. Banner Decorations (Holly, Snowflakes, Stars, Botanical) layered over banner corners
@@ -639,8 +640,7 @@
       layers.push(Patterns.buildDecorationSvg(deco, banner.decorationColor, uid));
     }
 
-    // 7. Grid Container Shadow
-    const gridShadowId = `grid-shadow-${uid}`;
+    // 7. Grid Container with lightweight pure-vector offset shadow (zero feDropShadow blur!)
     const gridRadius = gridCfg.borderRadius || 0;
     const gridBorderColor = gridCfg.borderColor || '#5a7a75';
     const gridBorderW = typeof gridCfg.borderWidth === 'number' ? gridCfg.borderWidth : 3;
@@ -648,27 +648,25 @@
     const cellBg = cellCfg.background || '#ffffff';
     const cellTextColor = cellCfg.textColor || '#2f2f2f';
 
-    const gridTopY = opts.showColumnHeaders ? geom.colHeaderY : geom.gridY;
-    const gridTotalH = opts.showColumnHeaders ? geom.gridH + geom.colHeaderH : geom.gridH;
-
-    if (gridCfg.shadow !== false) {
+    const gridClipId = `grid-clip-${uid}`;
+    if (gridRadius > 0) {
       defs.push(`
-        <filter id="${gridShadowId}" x="-6%" y="-6%" width="112%" height="114%">
-          <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.28"/>
-        </filter>
+        <clipPath id="${gridClipId}">
+          <rect x="${geom.gridX}" y="${gridTopY}" width="${geom.gridW}" height="${gridTotalH}" rx="${gridRadius}"/>
+        </clipPath>
       `);
     }
 
-    const gridClipId = `grid-clip-${uid}`;
-    defs.push(`
-      <clipPath id="${gridClipId}">
-        <rect x="${geom.gridX}" y="${gridTopY}" width="${geom.gridW}" height="${gridTotalH}" rx="${gridRadius}"/>
-      </clipPath>
-    `);
+    if (gridCfg.shadow !== false) {
+      layers.push(
+        `<rect x="${geom.gridX}" y="${gridTopY + 5}" width="${geom.gridW}" height="${gridTotalH}" rx="${gridRadius}" fill="#000000" fill-opacity="0.08"/>` +
+          `<rect x="${geom.gridX}" y="${gridTopY + 2.5}" width="${geom.gridW}" height="${gridTotalH}" rx="${gridRadius}" fill="#000000" fill-opacity="0.12"/>`
+      );
+    }
 
-    // Outer white base with shadow
+    // Outer crisp white base
     layers.push(
-      `<rect x="${geom.gridX}" y="${gridTopY}" width="${geom.gridW}" height="${gridTotalH}" rx="${gridRadius}" fill="${esc(cellBg)}"${gridCfg.shadow !== false ? ` filter="url(#${gridShadowId})"` : ''}/>`
+      `<rect x="${geom.gridX}" y="${gridTopY}" width="${geom.gridW}" height="${gridTotalH}" rx="${gridRadius}" fill="${esc(cellBg)}"/>`
     );
 
     const gridInner = [];
@@ -841,7 +839,7 @@
       }
     }
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_W} ${CARD_H}" width="100%" height="100%" class="bingo-card-svg" text-rendering="geometricPrecision" role="img" aria-label="Bingo Karte ${card.index}">
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${CARD_W} ${CARD_H}" width="100%" height="100%" class="bingo-card-svg" text-rendering="geometricPrecision" role="img" aria-label="Bingo Karte ${card.index}">
   <defs>${defs.join('\n')}</defs>
   ${layers.join('\n  ')}
 </svg>`;

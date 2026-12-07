@@ -175,6 +175,8 @@ test('all built-in designs in designs/ parse cleanly and render valid SVG', () =
     const svg = Renderer.renderCardSvg(gen.cards[0], design, opts, uniform);
     assert.ok(svg.startsWith('<svg '), `SVG start invalid for ${design.id}`);
     assert.ok(svg.endsWith('</svg>'), `SVG end invalid for ${design.id}`);
+    assert.ok(!svg.includes('<pattern '), `Must not use <pattern> (causes low-DPI print blur) in ${design.id}`);
+    assert.ok(!svg.includes('<filter '), `Must not use <filter> (causes Adobe Reader lag) in ${design.id}`);
     assert.ok(svg.includes('Kartoffelsalat'), `Expected cell text in SVG for ${design.id}`);
     assert.ok(svg.includes('Karte #1'), `Expected card number in SVG for ${design.id}`);
   }
