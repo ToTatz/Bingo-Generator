@@ -334,8 +334,8 @@
     const cropLines = [];
 
     if (showCutLines && rects.length > 0) {
-      const outerMargin = 2.0; // keep 2mm from physical paper edge so printers never clip marks
-      const standoff = 1.2;    // keep 1.2mm clear of card artwork so trim lines never bleed onto card
+      const outerMargin = 0; // extend all the way to the physical page edge
+      const standoff = 0;    // connect seamlessly right to each card's outer edge
 
       function dedupeCoords(values) {
         const sorted = values.slice().sort((a, b) => a - b);
@@ -362,26 +362,26 @@
           }
           segs = next;
         }
-        return segs.filter(([a, b]) => b - a >= 1.2);
+        return segs.filter(([a, b]) => b - a >= 0.5);
       }
 
       const xs = dedupeCoords(rects.flatMap((r) => [r.x, r.x + r.w]));
       const ys = dedupeCoords(rects.flatMap((r) => [r.y, r.y + r.h]));
 
-      // Vertical extensions of every card's left & right outer edges
+      // Vertical extensions of every card's left & right outer edges all the way to top/bottom page edge
       for (const x of xs) {
         const blockedY = rects
-          .filter((r) => x >= r.x - standoff && x <= r.x + r.w + standoff)
+          .filter((r) => x >= r.x - 0.2 && x <= r.x + r.w + 0.2)
           .map((r) => [r.y - standoff, r.y + r.h + standoff]);
         for (const [y0, y1] of subtractIntervals(outerMargin, pageH - outerMargin, blockedY)) {
           cropLines.push({ x1: x, y1: y0, x2: x, y2: y1 });
         }
       }
 
-      // Horizontal extensions of every card's top & bottom outer edges
+      // Horizontal extensions of every card's top & bottom outer edges all the way to left/right page edge
       for (const y of ys) {
         const blockedX = rects
-          .filter((r) => y >= r.y - standoff && y <= r.y + r.h + standoff)
+          .filter((r) => y >= r.y - 0.2 && y <= r.y + r.h + 0.2)
           .map((r) => [r.x - standoff, r.x + r.w + standoff]);
         for (const [x0, x1] of subtractIntervals(outerMargin, pageW - outerMargin, blockedX)) {
           cropLines.push({ x1: x0, y1: y, x2: x1, y2: y });
