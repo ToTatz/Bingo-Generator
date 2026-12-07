@@ -279,6 +279,119 @@
     return result;
   }
 
+  /**
+   * Compute exact card bounding boxes and outer-edge extended crop marks on a print page.
+   * Coordinates use top-left origin in millimeters (mm), so both PDF (flip Y) and HTML/SVG
+   * render sub-millimeter identical outer-edge cut marks that never cross card artwork.
+   */
+  function computePrintPageLayout(cardsOnPage, cardsPerPage, paperSize, showCutLines) {
+    const isLetter = paperSize === 'Letter';
+    const isTwoUp = cardsPerPage === 2;
+    const baseW = isLetter ? 215.9 : 210;
+    const baseH = isLetter ? 279.4 : 297;
+    const pageW = isTwoUp ? baseH : baseW;
+    const pageH = isTwoUp ? baseW : baseH;
+    const cardAspect = 800 / 960;
+
+    function fitInSlot(sx, sy, sw, sh) {
+      let w = sw;
+      let h = w / cardAspect;
+      if (h > sh) {
+        h = sh;
+        w = h * cardAspect;
+      }
+      return {
+        x: sx + (sw - w) / 2,
+        y: sy + (sh - h) / 2,
+        w,
+        h
+      };
+    }
+
+    const slots = [];
+    if (cardsPerPage === 1) {
+      const m = 10;
+      slots.push(fitInSlot(m, m, pageW - m * 2, pageH - m * 2));
+    } else if (cardsPerPage === 2) {
+      const m = 9;
+      const gap = 8;
+      const sw = (pageW - m * 2 - gap) / 2;
+      const sh = pageH - m * 2;
+      slots.push(fitInSlot(m, m, sw, sh));
+      slots.push(fitInSlot(m + sw + gap, m, sw, sh));
+    } else {
+      const m = 8;
+      const gap = 6;
+      const sw = (pageW - m * 2 - gap) / 2;
+      const sh = (pageH - m * 2 - gap) / 2;
+      slots.push(fitInSlot(m, m, sw, sh));
+      slots.push(fitInSlot(m + sw + gap, m, sw, sh));
+      slots.push(fitInSlot(m, m + sh + gap, sw, sh));
+      slots.push(fitInSlot(m + sw + gap, m + sh + gap, sw, sh));
+    }
+
+    const rects = slots.slice(0, Math.min(cardsOnPage, slots.length));
+    const cropLines = [];
+
+    if (showCutLines && rects.length > 0) {
+      const outerMargin = 2.0; // keep 2mm from physical paper edge so printers never clip marks
+      const standoff = 1.2;    // keep 1.2mm clear of card artwork so trim lines never bleed onto card
+
+      function dedupeCoords(values) {
+        const sorted = values.slice().sort((a, b) => a - b);
+        const out = [];
+        for (const v of sorted) {
+          if (out.length === 0 || Math.abs(v - out[out.length - 1]) > 0.15) {
+            out.push(v);
+          }
+        }
+        return out;
+      }
+
+      function subtractIntervals(start, end, blocked) {
+        let segs = [[start, end]];
+        for (const [b0, b1] of blocked) {
+          const next = [];
+          for (const [s0, s1] of segs) {
+            if (b1 <= s0 || b0 >= s1) {
+              next.push([s0, s1]);
+            } else {
+              if (b0 > s0) next.push([s0, b0]);
+              if (b1 < s1) next.push([b1, s1]);
+            }
+          }
+          segs = next;
+        }
+        return segs.filter(([a, b]) => b - a >= 1.2);
+      }
+
+      const xs = dedupeCoords(rects.flatMap((r) => [r.x, r.x + r.w]));
+      const ys = dedupeCoords(rects.flatMap((r) => [r.y, r.y + r.h]));
+
+      // Vertical extensions of every card's left & right outer edges
+      for (const x of xs) {
+        const blockedY = rects
+          .filter((r) => x >= r.x - standoff && x <= r.x + r.w + standoff)
+          .map((r) => [r.y - standoff, r.y + r.h + standoff]);
+        for (const [y0, y1] of subtractIntervals(outerMargin, pageH - outerMargin, blockedY)) {
+          cropLines.push({ x1: x, y1: y0, x2: x, y2: y1 });
+        }
+      }
+
+      // Horizontal extensions of every card's top & bottom outer edges
+      for (const y of ys) {
+        const blockedX = rects
+          .filter((r) => y >= r.y - standoff && y <= r.y + r.h + standoff)
+          .map((r) => [r.x - standoff, r.x + r.w + standoff]);
+        for (const [x0, x1] of subtractIntervals(outerMargin, pageW - outerMargin, blockedX)) {
+          cropLines.push({ x1: x0, y1: y, x2: x1, y2: y });
+        }
+      }
+    }
+
+    return { pageW, pageH, isTwoUp, rects, cropLines };
+  }
+
   return {
     DEFAULT_UGLY_CHRISTMAS_ITEMS,
     DEFAULT_TITLE,
@@ -290,6 +403,7 @@
     shuffle,
     pickFreeSpaceIndex,
     generateCards,
-    resolveColumnHeaders
+    resolveColumnHeaders,
+    computePrintPageLayout
   };
 });

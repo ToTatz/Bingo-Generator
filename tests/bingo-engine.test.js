@@ -225,3 +225,32 @@ test('all 21 font presets are grouped and all bundled font files exist on disk',
     assert.ok(fs.existsSync(fp), `Missing bundled font file: ${m[1]}`);
   }
 });
+
+test('computePrintPageLayout generates extended outer-edge crop marks that never overlap cards', () => {
+  for (const cardsPerPage of [1, 2, 4]) {
+    const layout = Engine.computePrintPageLayout(cardsPerPage, cardsPerPage, 'A4', true);
+    assert.equal(layout.rects.length, cardsPerPage);
+    assert.ok(layout.cropLines.length > 0, `Expected crop lines for ${cardsPerPage}-up`);
+
+    // Every line must align with a card's outer edge and never enter any card's interior
+    for (const l of layout.cropLines) {
+      const isVert = Math.abs(l.x1 - l.x2) < 1e-6;
+      const isHoriz = Math.abs(l.y1 - l.y2) < 1e-6;
+      assert.ok(isVert || isHoriz, 'Crop line must be axis-aligned');
+
+      for (const r of layout.rects) {
+        if (isVert && l.x1 > r.x + 0.5 && l.x1 < r.x + r.w - 0.5) {
+          const overlapsY = l.y2 > r.y + 0.1 && l.y1 < r.y + r.h - 0.1;
+          assert.equal(overlapsY, false, 'Vertical crop mark must never cross card interior');
+        }
+        if (isHoriz && l.y1 > r.y + 0.5 && l.y1 < r.y + r.h - 0.5) {
+          const overlapsX = l.x2 > r.x + 0.1 && l.x1 < r.x + r.w - 0.1;
+          assert.equal(overlapsX, false, 'Horizontal crop mark must never cross card interior');
+        }
+      }
+    }
+
+    const noMarks = Engine.computePrintPageLayout(cardsPerPage, cardsPerPage, 'A4', false);
+    assert.equal(noMarks.cropLines.length, 0);
+  }
+});

@@ -219,13 +219,11 @@
     } = payload || {};
 
     const mmToPt = (mm) => (mm * 72) / 25.4;
-    const isLetter = paperSize === 'Letter';
-    const isTwoUp = cardsPerPage === 2;
-
-    const baseW = isLetter ? 612 : mmToPt(210);
-    const baseH = isLetter ? 792 : mmToPt(297);
-    const pageW = isTwoUp ? baseH : baseW;
-    const pageH = isTwoUp ? baseW : baseH;
+    const sampleLayout = window.BingoEngine.computePrintPageLayout(cardsPerPage, cardsPerPage, paperSize, showCutLines);
+    const baseW = paperSize === 'Letter' ? 612 : mmToPt(210);
+    const baseH = paperSize === 'Letter' ? 792 : mmToPt(297);
+    const pageW = mmToPt(sampleLayout.pageW);
+    const pageH = mmToPt(sampleLayout.pageH);
 
     // Crisp print-ready resolution scaled smartly by layout
     const renderW = cardsPerPage === 1 ? 2000 : cardsPerPage === 2 ? 1500 : 1200;
@@ -241,75 +239,28 @@
       embeddedImages.push(await pdfDoc.embedPng(pngBytes));
     }
 
-    const cardAspect = 800 / 960;
-
-    function drawCardFitted(page, img, slotX, slotY, slotW, slotH) {
-      let drawW = slotW;
-      let drawH = drawW / cardAspect;
-      if (drawH > slotH) {
-        drawH = slotH;
-        drawW = drawH * cardAspect;
-      }
-      const dx = slotX + (slotW - drawW) / 2;
-      const dy = slotY + (slotH - drawH) / 2;
-      page.drawImage(img, { x: dx, y: dy, width: drawW, height: drawH });
-    }
-
     for (let i = 0; i < embeddedImages.length; i += cardsPerPage) {
-      const page = pdfDoc.addPage([pageW, pageH]);
       const chunk = embeddedImages.slice(i, i + cardsPerPage);
+      const layout = window.BingoEngine.computePrintPageLayout(chunk.length, cardsPerPage, paperSize, showCutLines);
+      const page = pdfDoc.addPage([pageW, pageH]);
 
-      if (cardsPerPage === 1) {
-        const m = mmToPt(8);
-        drawCardFitted(page, chunk[0], m, m, pageW - m * 2, pageH - m * 2);
-      } else if (cardsPerPage === 2) {
-        const m = mmToPt(7);
-        const gap = mmToPt(8);
-        const slotW = (pageW - m * 2 - gap) / 2;
-        const slotH = pageH - m * 2;
-        if (chunk[0]) drawCardFitted(page, chunk[0], m, m, slotW, slotH);
-        if (chunk[1]) drawCardFitted(page, chunk[1], m + slotW + gap, m, slotW, slotH);
-        if (showCutLines) {
-          page.drawLine({
-            start: { x: pageW / 2, y: mmToPt(4) },
-            end: { x: pageW / 2, y: pageH - mmToPt(4) },
-            thickness: 0.8,
-            color: rgb(0.58, 0.64, 0.72),
-            dashArray: [4, 4]
-          });
-        }
-      } else {
-        const m = mmToPt(6);
-        const gap = mmToPt(6);
-        const slotW = (pageW - m * 2 - gap) / 2;
-        const slotH = (pageH - m * 2 - gap) / 2;
-        // Top-left, top-right, bottom-left, bottom-right (PDF Y origin is bottom-left!)
-        const positions = [
-          [m, m + slotH + gap],
-          [m + slotW + gap, m + slotH + gap],
-          [m, m],
-          [m + slotW + gap, m]
-        ];
-        chunk.forEach((img, idx) => {
-          const [sx, sy] = positions[idx];
-          drawCardFitted(page, img, sx, sy, slotW, slotH);
+      chunk.forEach((img, idx) => {
+        const r = layout.rects[idx];
+        const x = mmToPt(r.x);
+        const w = mmToPt(r.w);
+        const h = mmToPt(r.h);
+        const y = pageH - mmToPt(r.y + r.h); // PDF Y origin is bottom-left
+        page.drawImage(img, { x, y, width: w, height: h });
+      });
+
+      // Draw extended outer-edge crop marks (never crossing card artwork!)
+      for (const l of layout.cropLines) {
+        page.drawLine({
+          start: { x: mmToPt(l.x1), y: pageH - mmToPt(l.y1) },
+          end: { x: mmToPt(l.x2), y: pageH - mmToPt(l.y2) },
+          thickness: 0.55,
+          color: rgb(0.38, 0.43, 0.5)
         });
-        if (showCutLines) {
-          page.drawLine({
-            start: { x: pageW / 2, y: mmToPt(4) },
-            end: { x: pageW / 2, y: pageH - mmToPt(4) },
-            thickness: 0.8,
-            color: rgb(0.58, 0.64, 0.72),
-            dashArray: [4, 4]
-          });
-          page.drawLine({
-            start: { x: mmToPt(4), y: pageH / 2 },
-            end: { x: pageW - mmToPt(4), y: pageH / 2 },
-            thickness: 0.8,
-            color: rgb(0.58, 0.64, 0.72),
-            dashArray: [4, 4]
-          });
-        }
       }
     }
 
@@ -375,9 +326,23 @@
     const pagesHtml = [];
     for (let i = 0; i < cardSvgs.length; i += cardsPerPage) {
       const chunk = cardSvgs.slice(i, i + cardsPerPage);
-      const slots = chunk.map((svg) => `<div class="print-sheet-slot">${svg}</div>`).join('');
-      const cutClass = showCutLines && cardsPerPage > 1 ? ' with-cut-lines' : '';
-      pagesHtml.push(`<section class="print-sheet-page layout-${cardsPerPage}${cutClass}">${slots}</section>`);
+      const layout = window.BingoEngine.computePrintPageLayout(chunk.length, cardsPerPage, paperSize, showCutLines);
+      const slots = chunk
+        .map((svg, idx) => {
+          const r = layout.rects[idx];
+          return `<div class="print-sheet-slot-abs" style="left:${r.x.toFixed(3)}mm;top:${r.y.toFixed(3)}mm;width:${r.w.toFixed(3)}mm;height:${r.h.toFixed(3)}mm;">${svg}</div>`;
+        })
+        .join('');
+      const marksSvg =
+        layout.cropLines.length > 0
+          ? `<svg class="print-crop-marks" viewBox="0 0 ${layout.pageW} ${layout.pageH}" width="${layout.pageW}mm" height="${layout.pageH}mm">${layout.cropLines
+              .map(
+                (l) =>
+                  `<line x1="${l.x1.toFixed(3)}" y1="${l.y1.toFixed(3)}" x2="${l.x2.toFixed(3)}" y2="${l.y2.toFixed(3)}" stroke="#64748b" stroke-width="0.22"/>`
+              )
+              .join('')}</svg>`
+          : '';
+      pagesHtml.push(`<section class="print-sheet-page">${slots}${marksSvg}</section>`);
     }
 
     if (includeCallSheet && callSheet.length > 0) {

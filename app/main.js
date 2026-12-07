@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const BingoEngine = require('./renderer/bingo-engine');
 
 const MIME_BY_EXT = {
   '.png': 'image/png',
@@ -252,12 +253,24 @@ function buildPrintHtml(payload) {
   const pagesHtml = [];
   for (let i = 0; i < cardSvgs.length; i += cardsPerPage) {
     const chunk = cardSvgs.slice(i, i + cardsPerPage);
+    const layout = BingoEngine.computePrintPageLayout(chunk.length, cardsPerPage, paperSize, showCutLines);
     const slots = chunk
-      .map((svg) => `<div class="card-slot">${svg}</div>`)
+      .map((svg, idx) => {
+        const r = layout.rects[idx];
+        return `<div class="card-slot" style="left:${r.x.toFixed(3)}mm;top:${r.y.toFixed(3)}mm;width:${r.w.toFixed(3)}mm;height:${r.h.toFixed(3)}mm;">${svg}</div>`;
+      })
       .join('\n');
-    const cutClass = showCutLines && cardsPerPage > 1 ? ' with-cut-lines' : '';
+    const marksSvg =
+      layout.cropLines.length > 0
+        ? `<svg class="crop-marks" viewBox="0 0 ${layout.pageW} ${layout.pageH}" width="${layout.pageW}mm" height="${layout.pageH}mm">${layout.cropLines
+            .map(
+              (l) =>
+                `<line x1="${l.x1.toFixed(3)}" y1="${l.y1.toFixed(3)}" x2="${l.x2.toFixed(3)}" y2="${l.y2.toFixed(3)}" stroke="#64748b" stroke-width="0.22"/>`
+            )
+            .join('')}</svg>`
+        : '';
     pagesHtml.push(
-      `<section class="print-page layout-${cardsPerPage}${cutClass}">${slots}</section>`
+      `<section class="print-page">${slots}${marksSvg}</section>`
     );
   }
 
@@ -316,72 +329,32 @@ html, body {
   break-after: page;
   position: relative;
   overflow: hidden;
-  display: grid;
+  display: block;
   background: #ffffff;
 }
 .print-page:last-child {
   page-break-after: auto;
   break-after: auto;
 }
-.layout-1 {
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
-  padding: 8mm;
-}
-.layout-2 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr;
-  padding: 7mm;
-  gap: 8mm;
-}
-.layout-4 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  padding: 6mm;
-  gap: 6mm;
-}
-.layout-2.with-cut-lines::after {
-  content: '';
-  position: absolute;
-  top: 4mm;
-  bottom: 4mm;
-  left: 50%;
-  border-left: 0.35mm dashed #94a3b8;
-}
-.layout-4.with-cut-lines::before {
-  content: '';
-  position: absolute;
-  left: 4mm;
-  right: 4mm;
-  top: 50%;
-  border-top: 0.35mm dashed #94a3b8;
-}
-.layout-4.with-cut-lines::after {
-  content: '';
-  position: absolute;
-  top: 4mm;
-  bottom: 4mm;
-  left: 50%;
-  border-left: 0.35mm dashed #94a3b8;
-}
 .card-slot {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: absolute;
   overflow: hidden;
 }
 .card-slot svg {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   display: block;
 }
 .card-slot svg text {
   text-rendering: geometricPrecision;
   font-synthesis: none;
+}
+.crop-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .call-sheet-page {
   display: block;
