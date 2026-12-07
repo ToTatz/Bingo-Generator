@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo-Karten-Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Application Toolbar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="" class="brand-icon">
+      <div class="brand-text">
+        <h1>Bingo-Karten-Generator</h1>
+        <span class="brand-sub">Eigene Fragen &middot; Erweiterbare Designs &middot; Sofort druckbereit</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnLoadProject" class="btn btn-ghost" title="Gespeichertes Projekt (.bingo.json) laden">
+        <span class="ico">&#128194;</span> Öffnen
+      </button>
+      <button id="btnSaveProject" class="btn btn-ghost" title="Aktuelles Projekt speichern (Strg+S)">
+        <span class="ico">&#128190;</span> Speichern
+      </button>
+
+      <div class="topbar-divider"></div>
+
+      <button id="btnShuffle" class="btn btn-secondary" title="Alle Karten zufällig neu mischen (Strg+R)">
+        <span class="ico">&#127922;</span> Neu mischen
+      </button>
+
+      <div class="export-dropdown">
+        <button id="btnExportPngSingle" class="btn btn-secondary" title="Aktuelle Karte in 300 DPI als PNG speichern">
+          <span class="ico">&#128444;</span> PNG
+        </button>
+        <button id="btnExportPngAll" class="btn btn-secondary" title="Alle generierten Karten als PNG-Dateien in einen Ordner exportieren">
+          Alle PNGs
+        </button>
+      </div>
+
+      <button id="btnPrint" class="btn btn-secondary" title="Karten direkt drucken (Strg+P)">
+        <span class="ico">&#128424;</span> Drucken
+      </button>
+
+      <button id="btnExportPdf" class="btn btn-primary" title="Alle Karten als gestochen scharfes Vektor-PDF speichern">
+        <span class="ico">&#128196;</span> PDF erstellen
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Two-Pane Studio Layout -->
+  <main class="workspace">
+    <!-- Left Configuration Sidebar -->
+    <aside class="sidebar">
+      <!-- 1. Design Auswahl -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1. Design Auswahl</h2>
+          <div class="panel-tools">
+            <button id="btnReloadDesigns" class="btn-mini" title="Designs-Ordner neu einlesen">&#8635; Neu laden</button>
+            <button id="btnOpenDesignsDir" class="btn-mini" title="designs/-Ordner im Explorer öffnen">&#128193; Ordner</button>
+            <button id="btnNewDesign" class="btn-mini btn-mini-accent" title="Eigenes Design im Editor erstellen">+ Neu</button>
+          </div>
+        </div>
+        <div id="designGrid" class="design-grid" role="radiogroup" aria-label="Design auswählen"></div>
+        <p class="hint-text" id="designsDirHint">Eigene Designs einfach im Ordner <code>designs/</code> ablegen oder über „+ Neu“ erstellen.</p>
+      </section>
+
+      <!-- 2. Überschriften Wahl -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. Überschrift &amp; Kopfzeile</h2>
+          <select id="titlePresetSelect" class="select-mini" title="Überschrift-Vorlage wählen">
+            <option value="">Vorlage wählen…</option>
+            <option value="Großes Ugly Christmas&#10;Sweater Party Bingo">Ugly Christmas Sweater Party</option>
+            <option value="Weihnachts-Bingo">Weihnachts-Bingo</option>
+            <option value="Kennenlern-Bingo&#10;Find Someone Who">Kennenlern-Bingo</option>
+            <option value="Silvester &amp; Party Bingo">Silvester &amp; Party Bingo</option>
+            <option value="BINGO">Klassisch: BINGO</option>
+          </select>
+        </div>
+
+        <label class="field-label" for="inputTitle">Kartentitel <span class="label-note">(Zeilenumbruch möglich)</span></label>
+        <textarea id="inputTitle" class="input-textarea input-title-box" rows="2" placeholder="Titel deiner Bingo-Karte…"></textarea>
+
+        <div class="row-2 mt-8">
+          <div>
+            <label class="field-label" for="selectTitleFont">Titel-Schriftart</label>
+            <select id="selectTitleFont" class="input-select">
+              <option value="theme">Design-Standard</option>
+              <option value="festive">Festlich Schmal</option>
+              <option value="condensed">Kompakt Fett</option>
+              <option value="script">Schwungvoll (Lobster)</option>
+              <option value="serif">Klassisch Serif</option>
+              <option value="friendly">Freundlich (Cabin)</option>
+              <option value="modern">Klar &amp; Modern (Lato)</option>
+              <option value="rounded">Modern Rund (Comfortaa)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="selectTitleSize">Titel-Größe</label>
+            <select id="selectTitleSize" class="input-select">
+              <option value="auto">Automatisch</option>
+              <option value="compact">Kompakt</option>
+              <option value="large">Groß</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row mt-10">
+          <label class="check-label">
+            <input type="checkbox" id="chkColumnHeaders">
+            <span>Spaltenüberschriften anzeigen <span class="muted">(z. B. B I N G O / X M A S)</span></span>
+          </label>
+        </div>
+        <div id="columnHeadersBox" class="sub-field hidden">
+          <input type="text" id="inputColumnHeaders" class="input-text" placeholder="z. B. X M A S oder B I N G O">
+        </div>
+
+        <div class="row-2 mt-8">
+          <div>
+            <label class="field-label" for="inputFooter">Optionale Fußzeile</label>
+            <input type="text" id="inputFooter" class="input-text" placeholder="leer = ohne Wasserzeichen">
+          </div>
+          <div class="align-end">
+            <label class="check-label compact-check">
+              <input type="checkbox" id="chkCardNumber">
+              <span>Karten-Nr. (#1, #2…)</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Fragen / Begriffe -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>3. Fragen / Felder <span class="label-note">(1 Zeile = 1 Feld)</span></h2>
+          <div class="panel-tools">
+            <button id="btnImportTxt" class="btn-mini" title="Textdatei importieren">.txt</button>
+            <button id="btnLoadDefaultItems" class="btn-mini" title="Ugly-Christmas-Beispielfragen laden">Beispiel</button>
+            <button id="btnClearItems" class="btn-mini" title="Textfeld leeren">Leeren</button>
+          </div>
+        </div>
+
+        <textarea id="inputItems" class="input-textarea items-textarea" rows="10" spellcheck="false" placeholder="Jede Zeile entspricht einem Feld auf der Bingo-Karte…"></textarea>
+
+        <div class="items-status-bar">
+          <span id="itemsCountBadge" class="badge badge-ok">16 Zeilen</span>
+          <span id="itemsNeededText" class="muted">Benötigt für 4&times;4: 16 Felder</span>
+        </div>
+        <div id="itemsWarning" class="warning-box hidden"></div>
+      </section>
+
+      <!-- 4. Kartenanzahl, Grid Size & Extra-Optionen -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>4. Grid Size &amp; Optionen</h2>
+        </div>
+
+        <label class="field-label">Grid Size (Rastergröße)</label>
+        <div id="gridSizeGroup" class="segmented-group">
+          <button type="button" class="seg-btn" data-grid="auto">Auto</button>
+          <button type="button" class="seg-btn" data-grid="2">2&times;2</button>
+          <button type="button" class="seg-btn" data-grid="3">3&times;3</button>
+          <button type="button" class="seg-btn active" data-grid="4">4&times;4</button>
+          <button type="button" class="seg-btn" data-grid="5">5&times;5</button>
+          <button type="button" class="seg-btn" data-grid="6">6&times;6</button>
+        </div>
+
+        <div class="mt-10">
+          <label class="field-label" for="inputCardCount">Anzahl der Karten <span class="label-note">(1–200)</span></label>
+          <div class="card-count-row">
+            <input type="number" id="inputCardCount" class="input-text input-number" min="1" max="200" value="16">
+            <div class="quick-pills">
+              <button type="button" class="pill-btn" data-count="1">1</button>
+              <button type="button" class="pill-btn" data-count="8">8</button>
+              <button type="button" class="pill-btn" data-count="16">16</button>
+              <button type="button" class="pill-btn" data-count="30">30</button>
+              <button type="button" class="pill-btn" data-count="50">50</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="options-stack mt-12">
+          <!-- Include free space -->
+          <div class="option-card">
+            <label class="check-label">
+              <input type="checkbox" id="chkFreeSpace">
+              <span><strong>Include free space</strong> <span class="muted">(Freifeld einfügen)</span></span>
+            </label>
+            <div id="freeSpaceBox" class="sub-field hidden">
+              <input type="text" id="inputFreeSpaceText" class="input-text" value="FREI" placeholder="Text im Freifeld (z. B. FREI / FREE SPACE)">
+              <span id="evenFreeSpaceNote" class="hint-text hidden">Hinweis: Bei geraden Rastern (z. B. 4&times;4) wird das Freifeld im inneren Bereich platziert.</span>
+            </div>
+          </div>
+
+          <!-- Same font size -->
+          <label class="check-label option-row">
+            <input type="checkbox" id="chkSameFontSize">
+            <span><strong>Same font size</strong> <span class="muted">(Einheitliche Schriftgröße)</span></span>
+          </label>
+
+          <!-- All on one line -->
+          <label class="check-label option-row">
+            <input type="checkbox" id="chkAllOnOneLine">
+            <span><strong>All on one line</strong> <span class="muted">(Text ohne Umbruch in 1 Zeile)</span></span>
+          </label>
+
+          <!-- Human bingo -->
+          <div class="option-card">
+            <label class="check-label">
+              <input type="checkbox" id="chkHumanBingo" checked>
+              <span><strong>Human bingo</strong> <span class="muted">(Platz unten für Namen / Unterschrift)</span></span>
+            </label>
+            <div id="humanBingoSub" class="sub-field">
+              <label class="check-label compact-check">
+                <input type="checkbox" id="chkHumanBingoLine">
+                <span>Gestrichelte Namenslinie unten anzeigen</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Don't randomize -->
+          <label class="check-label option-row">
+            <input type="checkbox" id="chkDontRandomize">
+            <span><strong>Don't randomize</strong> <span class="muted">(Reihenfolge nicht mischen)</span></span>
+          </label>
+        </div>
+
+        <div class="row-2 mt-10">
+          <div>
+            <label class="field-label" for="selectCellFont">Feld-Schriftart</label>
+            <select id="selectCellFont" class="input-select">
+              <option value="theme">Design-Standard</option>
+              <option value="rounded">Modern Rund (Comfortaa)</option>
+              <option value="modern">Klar &amp; Modern (Lato)</option>
+              <option value="friendly">Freundlich (Cabin)</option>
+              <option value="condensed">Kompakt (Roboto Cond.)</option>
+              <option value="serif">Klassisch Serif</option>
+            </select>
+          </div>
+          <div class="align-end">
+            <div id="uniqueBadge" class="unique-badge">16 eindeutige Karten</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Druck- & PDF-Layout -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>5. Druck- &amp; PDF-Layout</h2>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="selectCardsPerPage">Karten pro Seite</label>
+            <select id="selectCardsPerPage" class="input-select">
+              <option value="1">1 Karte pro Seite</option>
+              <option value="2">2 Karten pro Seite (Quer)</option>
+              <option value="4">4 Karten pro Seite (2&times;2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="selectPaperSize">Papierformat</label>
+            <select id="selectPaperSize" class="input-select">
+              <option value="A4">DIN A4</option>
+              <option value="Letter">US Letter</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="options-stack mt-8">
+          <label class="check-label compact-check">
+            <input type="checkbox" id="chkCutLines" checked>
+            <span>Schnittlinien anzeigen (bei 2 oder 4 Karten/Seite)</span>
+          </label>
+          <label class="check-label compact-check">
+            <input type="checkbox" id="chkIncludeCallSheet">
+            <span>Ziehungsliste (Call Sheet) als letzte Seite anhängen</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Live Preview Stage -->
+    <section class="preview-area">
+      <div class="preview-toolbar">
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-view="single">Einzelansicht</button>
+          <button type="button" class="tab-btn" data-view="grid">Alle Karten (<span id="tabCardCount">16</span>)</button>
+          <button type="button" class="tab-btn" data-view="callsheet">Ziehungsliste</button>
+        </div>
+
+        <div id="singleControls" class="pager-controls">
+          <button type="button" id="btnPrevCard" class="btn-icon" title="Vorherige Karte (Pfeil links)">&#9664;</button>
+          <span id="pagerText" class="pager-label">Karte 1 von 16</span>
+          <button type="button" id="btnNextCard" class="btn-icon" title="Nächste Karte (Pfeil rechts)">&#9654;</button>
+
+          <div class="zoom-group">
+            <label for="zoomRange" class="muted">Zoom</label>
+            <input type="range" id="zoomRange" min="55" max="135" value="100">
+            <span id="zoomLabel" class="zoom-val">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single Card View -->
+      <div id="viewSingle" class="stage-scroll">
+        <div id="singleCardFrame" class="single-card-frame"></div>
+      </div>
+
+      <!-- Overview Grid View -->
+      <div id="viewGrid" class="stage-scroll hidden">
+        <div id="cardsOverviewGrid" class="overview-grid"></div>
+      </div>
+
+      <!-- Call Sheet View -->
+      <div id="viewCallSheet" class="stage-scroll hidden">
+        <div class="callsheet-panel">
+          <div class="callsheet-head">
+            <div>
+              <h3>Ziehungsliste (Host Call Sheet)</h3>
+              <p class="muted">Zufällige Ziehungsreihenfolge aller Begriffe – klicke Begriffe an, um gezogene Felder abzuhaken.</p>
+            </div>
+            <button type="button" id="btnResetCallSheet" class="btn btn-secondary">Häkchen zurücksetzen</button>
+          </div>
+          <ol id="callSheetList" class="callsheet-list"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification Bar -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Design Editor Modal ("+ Neues Design") -->
+  <div id="designModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="designModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="designModalTitle">Neues Design erstellen</h2>
+        <button type="button" id="btnCloseDesignModal" class="btn-icon" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-form">
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="edName">Design-Name</label>
+              <input type="text" id="edName" class="input-text" placeholder="z. B. Sommerfest Bingo">
+            </div>
+            <div>
+              <label class="field-label" for="edDesc">Kurzbeschreibung</label>
+              <input type="text" id="edDesc" class="input-text" placeholder="Optional…">
+            </div>
+          </div>
+
+          <h3 class="modal-section-title">Hintergrund</h3>
+          <div class="row-3">
+            <div>
+              <label class="field-label" for="edBgColor">Grundfarbe</label>
+              <input type="color" id="edBgColor" class="input-color" value="#1e3a5f">
+            </div>
+            <div>
+              <label class="field-label" for="edBgGrad">Verlauf (optional)</label>
+              <div class="color-toggle">
+                <input type="checkbox" id="edUseGrad">
+                <input type="color" id="edBgGrad" class="input-color" value="#2c5282">
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="edPatColor">Muster-Farbe</label>
+              <input type="color" id="edPatColor" class="input-color" value="#ffffff">
+            </div>
+          </div>
+
+          <div class="row-2 mt-8">
+            <div>
+              <label class="field-label" for="edPattern">Vektor-Muster</label>
+              <select id="edPattern" class="input-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="edPatOpacity">Muster-Deckkraft (<span id="edPatOpacityVal">50%</span>)</label>
+              <input type="range" id="edPatOpacity" min="5" max="100" value="50">
+            </div>
+          </div>
+
+          <div class="image-picker-row mt-8">
+            <button type="button" id="btnPickBgImage" class="btn btn-secondary">Eigenes Hintergrundbild wählen…</button>
+            <button type="button" id="btnClearBgImage" class="btn btn-ghost hidden">Bild entfernen</button>
+            <span id="edBgImageLabel" class="muted">Kein eigenes Bild gewählt</span>
+          </div>
+
+          <h3 class="modal-section-title">Banner &amp; Überschrift</h3>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="edBannerStyle">Banner-Form</label>
+              <select id="edBannerStyle" class="input-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="edDecoration">Banner-Dekoration</label>
+              <select id="edDecoration" class="input-select"></select>
+            </div>
+          </div>
+
+          <div class="row-4 mt-8">
+            <div>
+              <label class="field-label" for="edBannerFill">Banner-Farbe</label>
+              <input type="color" id="edBannerFill" class="input-color" value="#d79e49">
+            </div>
+            <div>
+              <label class="field-label" for="edTitleColor">Titel-Farbe</label>
+              <input type="color" id="edTitleColor" class="input-color" value="#ffffff">
+            </div>
+            <div>
+              <label class="field-label" for="edTitleStroke">Titel-Kontur</label>
+              <input type="color" id="edTitleStroke" class="input-color" value="#1e293b">
+            </div>
+            <div>
+              <label class="field-label" for="edTitleFont">Titel-Schrift</label>
+              <select id="edTitleFont" class="input-select">
+                <option value="festive">Festlich</option>
+                <option value="condensed">Kompakt</option>
+                <option value="script">Schwungvoll</option>
+                <option value="serif">Serif</option>
+                <option value="friendly">Freundlich</option>
+                <option value="modern">Modern</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 class="modal-section-title">Raster &amp; Felder</h3>
+          <div class="row-4">
+            <div>
+              <label class="field-label" for="edGridBorder">Rahmenfarbe</label>
+              <input type="color" id="edGridBorder" class="input-color" value="#5a7a75">
+            </div>
+            <div>
+              <label class="field-label" for="edCellBg">Zellen-Farbe</label>
+              <input type="color" id="edCellBg" class="input-color" value="#ffffff">
+            </div>
+            <div>
+              <label class="field-label" for="edCellText">Text-Farbe</label>
+              <input type="color" id="edCellText" class="input-color" value="#2b2b2b">
+            </div>
+            <div>
+              <label class="field-label" for="edCellFont">Zellen-Schrift</label>
+              <select id="edCellFont" class="input-select">
+                <option value="rounded">Comfortaa</option>
+                <option value="modern">Lato</option>
+                <option value="friendly">Cabin</option>
+                <option value="serif">Garamond</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2 mt-8">
+            <div>
+              <label class="field-label" for="edGridRadius">Ecken-Radius (<span id="edGridRadiusVal">0px</span>)</label>
+              <input type="range" id="edGridRadius" min="0" max="20" value="0">
+            </div>
+            <div>
+              <label class="field-label" for="edFreeBg">Freifeld-Hintergrund</label>
+              <input type="color" id="edFreeBg" class="input-color" value="#fdf6e3">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-preview">
+          <div class="modal-preview-label">Live-Vorschau</div>
+          <div id="edPreviewContainer" class="modal-preview-card"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCancelDesign" class="btn btn-ghost">Abbrechen</button>
+        <button type="button" id="btnSaveDesign" class="btn btn-primary">Design speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="bingo-engine.js"></script>
+  <script src="patterns.js"></script>
+  <script src="card-renderer.js"></script>
+  <script src="design-editor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

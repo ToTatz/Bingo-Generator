@@ -1,0 +1,8 @@
+{
+  "name": "bingo-generator",
+  "productName": "BingoGenerator",
+  "version": "1.0.0",
+  "description": "Ugly Christmas & Custom Bingo Karten Generator",
+  "main": "main.js",
+  "private": true
+}

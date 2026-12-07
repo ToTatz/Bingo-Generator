@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output (BingoGenerator.exe exceeds GitHub's 100 MB file limit; build via `npm run build:win`)
+release/
+dist/
+verify_out/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

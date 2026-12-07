@@ -1,0 +1,56 @@
+{
+  "id": "party-confetti",
+  "name": "Party & Silvester",
+  "description": "Festliches Nachtblau mit buntem Konfetti, Gold-Banner und funkelnden Sternen.",
+  "order": 3,
+  "builtin": true,
+  "background": {
+    "color": "#171c36",
+    "gradientEnd": "#262d54",
+    "pattern": "confetti",
+    "patternColor": "#fbbf24",
+    "patternOpacity": 0.72
+  },
+  "banner": {
+    "style": "rounded-pill",
+    "fill": "#f59e0b",
+    "fillEnd": "#d97706",
+    "borderColor": "#fef08a",
+    "decoration": "stars-corners",
+    "decorationColor": "#fde047"
+  },
+  "title": {
+    "font": "friendly",
+    "fontWeight": "700",
+    "color": "#171c36",
+    "strokeColor": "#fef9c3",
+    "strokeWidth": 3,
+    "shadow": true,
+    "shadowOpacity": 0.2
+  },
+  "grid": {
+    "borderColor": "#d97706",
+    "borderWidth": 3.5,
+    "innerBorderWidth": 2,
+    "borderRadius": 12,
+    "shadow": true,
+    "columnHeaderBg": "#262d54",
+    "columnHeaderColor": "#fde047"
+  },
+  "cell": {
+    "background": "#ffffff",
+    "textColor": "#1f2937",
+    "font": "modern",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#fefce8",
+    "textColor": "#b45309",
+    "starColor": "#f59e0b",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#fef08a",
+    "strokeColor": "rgba(15, 23, 42, 0.7)"
+  }
+}

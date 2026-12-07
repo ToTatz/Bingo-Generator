@@ -1,0 +1,57 @@
+{
+  "id": "ugly-christmas",
+  "name": "Ugly Christmas Sweater",
+  "description": "Festliches Weihnachtsrot mit weißen Silhouetten, goldenem 3D-Schleifenbanner und Stechpalme.",
+  "order": 1,
+  "builtin": true,
+  "background": {
+    "color": "#c01525",
+    "pattern": "christmas-silhouettes",
+    "patternColor": "#ffffff",
+    "patternOpacity": 0.94
+  },
+  "banner": {
+    "style": "ribbon-3d",
+    "fill": "#d79e49",
+    "fillEnd": "#c28430",
+    "tailFill": "#ad7022",
+    "borderColor": "#8c5614",
+    "decoration": "holly-left"
+  },
+  "title": {
+    "font": "festive",
+    "fontWeight": "700",
+    "color": "#334712",
+    "strokeColor": "#f4e39c",
+    "strokeWidth": 4.2,
+    "shadow": true,
+    "shadowColor": "#2a1b04",
+    "shadowOpacity": 0.3,
+    "letterSpacing": "0.6px"
+  },
+  "grid": {
+    "borderColor": "#5a7a75",
+    "borderWidth": 3.5,
+    "innerBorderWidth": 2.4,
+    "borderRadius": 0,
+    "shadow": true,
+    "columnHeaderBg": "#d79e49",
+    "columnHeaderColor": "#334712"
+  },
+  "cell": {
+    "background": "#ffffff",
+    "textColor": "#333333",
+    "font": "rounded",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#fdf6e3",
+    "textColor": "#334712",
+    "starColor": "#d79e49",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#ffffff",
+    "strokeColor": "rgba(70, 8, 14, 0.72)"
+  }
+}

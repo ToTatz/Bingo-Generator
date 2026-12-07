@@ -1,0 +1,53 @@
+{
+  "id": "ink-saver",
+  "name": "Druckersparend (S/W)",
+  "description": "Kontrastreiches Schwarz-Weiß-Design mit minimalem Tintenverbrauch für schnelles Drucken.",
+  "order": 7,
+  "builtin": true,
+  "background": {
+    "color": "#ffffff",
+    "pattern": "none",
+    "borderColor": "#111111",
+    "borderWidth": 6
+  },
+  "banner": {
+    "style": "classic-frame",
+    "fill": "#ffffff",
+    "fillEnd": "#ffffff",
+    "borderColor": "#111111",
+    "decoration": "none"
+  },
+  "title": {
+    "font": "condensed",
+    "fontWeight": "700",
+    "color": "#111111",
+    "strokeColor": "transparent",
+    "strokeWidth": 0,
+    "shadow": false
+  },
+  "grid": {
+    "borderColor": "#111111",
+    "borderWidth": 3,
+    "innerBorderWidth": 1.8,
+    "borderRadius": 0,
+    "shadow": false,
+    "columnHeaderBg": "#eeeeee",
+    "columnHeaderColor": "#111111"
+  },
+  "cell": {
+    "background": "#ffffff",
+    "textColor": "#111111",
+    "font": "modern",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#f3f4f6",
+    "textColor": "#111111",
+    "starColor": "#9ca3af",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#444444",
+    "strokeColor": "transparent"
+  }
+}

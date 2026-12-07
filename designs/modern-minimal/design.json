@@ -1,0 +1,53 @@
+{
+  "id": "modern-minimal",
+  "name": "Modern Minimal",
+  "description": "Klare, zeitgemäße Gestaltung in Indigo und Hellgrau – perfekt für Teams & Events.",
+  "order": 6,
+  "builtin": true,
+  "background": {
+    "color": "#f1f5f9",
+    "pattern": "diagonal-stripes",
+    "patternColor": "#cbd5e1",
+    "patternOpacity": 0.32
+  },
+  "banner": {
+    "style": "flat-bar",
+    "fill": "#312e81",
+    "fillEnd": "#4338ca",
+    "borderColor": "#f43f5e",
+    "decoration": "none"
+  },
+  "title": {
+    "font": "friendly",
+    "fontWeight": "700",
+    "color": "#ffffff",
+    "strokeColor": "transparent",
+    "strokeWidth": 0,
+    "shadow": false
+  },
+  "grid": {
+    "borderColor": "#312e81",
+    "borderWidth": 3,
+    "innerBorderWidth": 1.8,
+    "borderRadius": 12,
+    "shadow": true,
+    "columnHeaderBg": "#4338ca",
+    "columnHeaderColor": "#ffffff"
+  },
+  "cell": {
+    "background": "#ffffff",
+    "textColor": "#1e293b",
+    "font": "modern",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#eef2ff",
+    "textColor": "#3730a3",
+    "starColor": "#f43f5e",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#475569",
+    "strokeColor": "transparent"
+  }
+}

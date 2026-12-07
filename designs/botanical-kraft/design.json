@@ -1,0 +1,56 @@
+{
+  "id": "botanical-kraft",
+  "name": "Gemütlich & Botanisch",
+  "description": "Warmer Naturton mit zarten Zweigen und Salbeigrün – ideal für gemütliche Runden.",
+  "order": 5,
+  "builtin": true,
+  "background": {
+    "color": "#efe7d8",
+    "gradientEnd": "#e4d7c1",
+    "pattern": "botanical",
+    "patternColor": "#6f8a68",
+    "patternOpacity": 0.25
+  },
+  "banner": {
+    "style": "rounded-pill",
+    "fill": "#4b6947",
+    "fillEnd": "#3a5437",
+    "borderColor": "#c9b58e",
+    "decoration": "botanical-corners",
+    "decorationColor": "#a8c29e"
+  },
+  "title": {
+    "font": "script",
+    "fontWeight": "700",
+    "color": "#f9f5eb",
+    "strokeColor": "#243622",
+    "strokeWidth": 2.4,
+    "shadow": true,
+    "shadowOpacity": 0.3
+  },
+  "grid": {
+    "borderColor": "#5c7557",
+    "borderWidth": 3,
+    "innerBorderWidth": 2,
+    "borderRadius": 10,
+    "shadow": true,
+    "columnHeaderBg": "#4b6947",
+    "columnHeaderColor": "#f9f5eb"
+  },
+  "cell": {
+    "background": "#fffdf8",
+    "textColor": "#2f382d",
+    "font": "rounded",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#edf3ea",
+    "textColor": "#3a5437",
+    "starColor": "#6f8a68",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#4b5a47",
+    "strokeColor": "transparent"
+  }
+}

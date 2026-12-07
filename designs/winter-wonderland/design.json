@@ -1,0 +1,57 @@
+{
+  "id": "winter-wonderland",
+  "name": "Winter Wonderland",
+  "description": "Eisiges Nachtblau mit zarten Schneeflocken und silberblauem Winterbanner.",
+  "order": 2,
+  "builtin": true,
+  "background": {
+    "color": "#163a5f",
+    "gradientEnd": "#2b6cb0",
+    "pattern": "snowflakes",
+    "patternColor": "#e0f2fe",
+    "patternOpacity": 0.42
+  },
+  "banner": {
+    "style": "ribbon-3d",
+    "fill": "#e2eef8",
+    "fillEnd": "#bfd7ed",
+    "tailFill": "#9bbad8",
+    "borderColor": "#4a77a8",
+    "decoration": "snowflakes-corners",
+    "decorationColor": "#ffffff"
+  },
+  "title": {
+    "font": "serif",
+    "fontWeight": "700",
+    "color": "#143052",
+    "strokeColor": "#ffffff",
+    "strokeWidth": 1.8,
+    "shadow": true,
+    "shadowOpacity": 0.18
+  },
+  "grid": {
+    "borderColor": "#3b6b9c",
+    "borderWidth": 3.5,
+    "innerBorderWidth": 2.2,
+    "borderRadius": 8,
+    "shadow": true,
+    "columnHeaderBg": "#1e4b7a",
+    "columnHeaderColor": "#ffffff"
+  },
+  "cell": {
+    "background": "#ffffff",
+    "textColor": "#1e293b",
+    "font": "modern",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#eff6ff",
+    "textColor": "#1e40af",
+    "starColor": "#60a5fa",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#e0f2fe",
+    "strokeColor": "rgba(15, 23, 42, 0.55)"
+  }
+}

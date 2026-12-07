@@ -1,0 +1,57 @@
+{
+  "id": "classic-bingo",
+  "name": "Klassisch Rot & Creme",
+  "description": "Zeitloses Bingo-Design mit klassischem Doppelrahmen und warmem Elfenbein-Hintergrund.",
+  "order": 4,
+  "builtin": true,
+  "background": {
+    "color": "#f6efe2",
+    "pattern": "dots",
+    "patternColor": "#d6c5aa",
+    "patternOpacity": 0.55,
+    "borderColor": "#9b1c26",
+    "borderWidth": 14
+  },
+  "banner": {
+    "style": "classic-frame",
+    "fill": "#9b1c26",
+    "fillEnd": "#7d141d",
+    "borderColor": "#d4a853",
+    "decoration": "none"
+  },
+  "title": {
+    "font": "serif",
+    "fontWeight": "700",
+    "color": "#fdf7ea",
+    "strokeColor": "#4a0c12",
+    "strokeWidth": 2,
+    "shadow": true,
+    "shadowOpacity": 0.35
+  },
+  "grid": {
+    "borderColor": "#9b1c26",
+    "borderWidth": 3.5,
+    "innerBorderWidth": 2,
+    "borderRadius": 4,
+    "shadow": true,
+    "columnHeaderBg": "#9b1c26",
+    "columnHeaderColor": "#fdf7ea"
+  },
+  "cell": {
+    "background": "#ffffff",
+    "altBackground": "#fcf9f2",
+    "textColor": "#2c241d",
+    "font": "modern",
+    "fontWeight": "400"
+  },
+  "freeSpace": {
+    "background": "#fae8c8",
+    "textColor": "#8b1a22",
+    "starColor": "#d4a853",
+    "showStar": true
+  },
+  "footer": {
+    "color": "#6b5a49",
+    "strokeColor": "transparent"
+  }
+}
