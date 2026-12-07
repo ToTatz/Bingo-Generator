@@ -206,4 +206,22 @@ test('allOnOneLine renders each non-empty cell as a single SVG text line', () =>
     svg.includes('>Schwitzt in seinem Pulli jetzt schon wie in einer Sauna.</text>'),
     'Expected longer prompt intact on single line'
   );
+  assert.ok(
+    svg.includes('text-rendering="geometricPrecision"'),
+    'Expected geometricPrecision text rendering for consistent Windows font hinting'
+  );
+});
+
+test('all 21 font presets are grouped and all bundled font files exist on disk', () => {
+  assert.ok(Object.keys(Renderer.FONT_PRESETS).length >= 21);
+  assert.ok(Array.isArray(Renderer.FONT_GROUPS) && Renderer.FONT_GROUPS.length === 4);
+
+  const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'main.js'), 'utf8');
+  const fontsDir = path.join(__dirname, '..', 'app', 'assets', 'fonts');
+  const matches = [...mainSrc.matchAll(/file:\s*'([^']+)'/g)];
+  assert.ok(matches.length >= 30, 'Expected font specs in main.js');
+  for (const m of matches) {
+    const fp = path.join(fontsDir, m[1]);
+    assert.ok(fs.existsSync(fp), `Missing bundled font file: ${m[1]}`);
+  }
 });

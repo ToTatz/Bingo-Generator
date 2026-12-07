@@ -23,50 +23,56 @@
   const CARD_W = 800;
   const CARD_H = 960;
 
-  const FONT_PRESETS = {
-    festive: {
-      id: 'festive',
-      label: 'Festlich Schmal (Standard)',
-      family: "'Open Sans Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif",
-      weight: '700'
+  const FONT_GROUPS = [
+    {
+      group: 'Festlich & Display',
+      fonts: [
+        { id: 'bree', label: 'Bree Serif (Weihnachts-Klassiker)', family: "'Bree Serif', Georgia, serif", weight: '400' },
+        { id: 'christmas', label: 'Mountains of Christmas (Weihnachtlich)', family: "'Mountains of Christmas', cursive", weight: '700' },
+        { id: 'festive', label: 'Open Sans Condensed (Festlich Schmal)', family: "'Open Sans Condensed', 'Roboto Condensed', sans-serif", weight: '700' },
+        { id: 'script', label: 'Lobster Two (Schwungvoll)', family: "'Lobster Two', Georgia, serif", weight: '700' },
+        { id: 'fredoka', label: 'Fredoka (Rund & Verspielt)', family: "'Fredoka', 'Comfortaa', sans-serif", weight: '700' },
+        { id: 'pacifico', label: 'Pacifico (Pinsel-Schrift)', family: "'Pacifico', cursive", weight: '400' },
+        { id: 'amatic', label: 'Amatic SC (Handgezeichnet Schmal)', family: "'Amatic SC', cursive", weight: '700' },
+        { id: 'oswald', label: 'Oswald (Plakativ & Modern)', family: "'Oswald', sans-serif", weight: '700' }
+      ]
     },
-    condensed: {
-      id: 'condensed',
-      label: 'Kompakt Fett (Roboto Condensed)',
-      family: "'Roboto Condensed', 'Open Sans Condensed', sans-serif",
-      weight: '700'
+    {
+      group: 'Klassisch & Edel (Serif)',
+      fonts: [
+        { id: 'playfair', label: 'Playfair Display (Edel & Festlich)', family: "'Playfair Display', Georgia, serif", weight: '700' },
+        { id: 'lora', label: 'Lora (Warm & Sehr gut lesbar)', family: "'Lora', Georgia, serif", weight: '400' },
+        { id: 'merriweather', label: 'Merriweather (Kräftig & Klar)', family: "'Merriweather', Georgia, serif", weight: '400' },
+        { id: 'serif', label: 'EB Garamond (Klassisch Antik)', family: "'EB Garamond', Georgia, serif", weight: '400' }
+      ]
     },
-    script: {
-      id: 'script',
-      label: 'Schwungvoll (Lobster Two)',
-      family: "'Lobster Two', Georgia, serif",
-      weight: '700'
+    {
+      group: 'Modern & Klar (Sans-Serif)',
+      fonts: [
+        { id: 'rounded', label: 'Comfortaa (Modern Rund)', family: "'Comfortaa', 'Lato', sans-serif", weight: '400' },
+        { id: 'poppins', label: 'Poppins (Geometrisch Modern)', family: "'Poppins', sans-serif", weight: '400' },
+        { id: 'quicksand', label: 'Quicksand (Weich & Freundlich)', family: "'Quicksand', sans-serif", weight: '400' },
+        { id: 'modern', label: 'Lato (Zeitlos & Neutral)', family: "'Lato', 'Segoe UI', sans-serif", weight: '400' },
+        { id: 'friendly', label: 'Cabin (Humanistisch)', family: "'Cabin', 'Lato', sans-serif", weight: '400' },
+        { id: 'condensed', label: 'Roboto Condensed (Platzsparend)', family: "'Roboto Condensed', sans-serif", weight: '400' }
+      ]
     },
-    serif: {
-      id: 'serif',
-      label: 'Klassisch Serif (EB Garamond)',
-      family: "'EB Garamond', Georgia, serif",
-      weight: '700'
-    },
-    rounded: {
-      id: 'rounded',
-      label: 'Modern Rund (Comfortaa)',
-      family: "'Comfortaa', 'Lato', sans-serif",
-      weight: '400'
-    },
-    modern: {
-      id: 'modern',
-      label: 'Klar & Modern (Lato)',
-      family: "'Lato', 'Segoe UI', sans-serif",
-      weight: '400'
-    },
-    friendly: {
-      id: 'friendly',
-      label: 'Freundlich (Cabin)',
-      family: "'Cabin', 'Lato', sans-serif",
-      weight: '700'
+    {
+      group: 'Handschrift & Retro',
+      fonts: [
+        { id: 'patrick', label: 'Patrick Hand (Druck-Handschrift)', family: "'Patrick Hand', cursive", weight: '400' },
+        { id: 'caveat', label: 'Caveat (Natürliche Handschrift)', family: "'Caveat', cursive", weight: '700' },
+        { id: 'typewriter', label: 'Special Elite (Schreibmaschine)', family: "'Special Elite', monospace", weight: '400' }
+      ]
     }
-  };
+  ];
+
+  const FONT_PRESETS = {};
+  for (const grp of FONT_GROUPS) {
+    for (const f of grp.fonts) {
+      FONT_PRESETS[f.id] = f;
+    }
+  }
 
   let measureCtx = null;
   const widthCache = new Map();
@@ -415,7 +421,7 @@
       ? geom.cellH * 0.56 - padY
       : geom.cellH - padY * 2;
 
-    const baseMaxFont = Math.min(34, Math.max(15, Math.round(geom.cellH * (isFree ? 0.24 : 0.19))));
+    const baseMaxFont = Math.min(28, Math.max(14, Math.round(geom.cellH * (isFree ? 0.24 : 0.165))));
     const minFont = options.allOnOneLine ? 6 : 8;
 
     const cellFont = resolveFont(
@@ -604,10 +610,22 @@
           : '';
       const letterSpacing = titleCfg.letterSpacing ? ` letter-spacing="${esc(titleCfg.letterSpacing)}"` : '';
 
+      let titleFill = esc(titleCfg.color || '#374714');
+      if (titleCfg.colorEnd) {
+        const tgId = `title-grad-${uid}`;
+        defs.push(`
+          <linearGradient id="${tgId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${esc(titleCfg.color || '#374714')}"/>
+            <stop offset="100%" stop-color="${esc(titleCfg.colorEnd)}"/>
+          </linearGradient>
+        `);
+        titleFill = `url(#${tgId})`;
+      }
+
       const titleLinesSvg = titleBox.lines
         .map((line, i) => {
           const y = firstLineY + i * titleBox.lineHeight;
-          return `<text x="${CARD_W / 2}" y="${y.toFixed(1)}" text-anchor="middle" font-family="${esc(titleFont.family)}" font-weight="${esc(titleFont.weight)}" font-size="${titleBox.fontSize.toFixed(1)}" fill="${esc(titleCfg.color || '#374714')}"${strokeAttr}${letterSpacing}>${esc(line)}</text>`;
+          return `<text x="${CARD_W / 2}" y="${y.toFixed(1)}" text-anchor="middle" text-rendering="geometricPrecision" font-family="${esc(titleFont.family)}" font-weight="${esc(titleFont.weight)}" font-size="${titleBox.fontSize.toFixed(1)}" fill="${titleFill}"${strokeAttr}${letterSpacing}>${esc(line)}</text>`;
         })
         .join('\n');
 
@@ -618,7 +636,7 @@
 
     // 6. Banner Decorations (Holly, Snowflakes, Stars, Botanical) layered over banner corners
     if (deco && deco !== 'none') {
-      layers.push(Patterns.buildDecorationSvg(deco, banner.decorationColor));
+      layers.push(Patterns.buildDecorationSvg(deco, banner.decorationColor, uid));
     }
 
     // 7. Grid Container Shadow
@@ -683,7 +701,7 @@
           allOnOneLine: true
         });
         gridInner.push(
-          `<text x="${cx.toFixed(1)}" y="${(cy + hFit.fontSize * 0.34).toFixed(1)}" text-anchor="middle" font-family="${esc(titleFont.family)}" font-weight="${esc(titleFont.weight)}" font-size="${hFit.fontSize.toFixed(1)}" fill="${esc(colColor)}">${esc(label)}</text>`
+          `<text x="${cx.toFixed(1)}" y="${(cy + hFit.fontSize * 0.34).toFixed(1)}" text-anchor="middle" text-rendering="geometricPrecision" font-family="${esc(titleFont.family)}" font-weight="${esc(titleFont.weight)}" font-size="${hFit.fontSize.toFixed(1)}" fill="${esc(colColor)}">${esc(label)}</text>`
         );
       }
       gridInner.push(
@@ -730,7 +748,7 @@
         for (let i = 0; i < fitted.lines.length; i++) {
           const ly = startY + i * fitted.lineHeight;
           gridInner.push(
-            `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="${esc(freeBoxTemplate.fontFamily)}" font-weight="${esc(freeBoxTemplate.fontWeight)}" font-size="${fitted.fontSize.toFixed(1)}" fill="${esc(freeTextCol)}">${esc(fitted.lines[i])}</text>`
+            `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" text-rendering="geometricPrecision" font-family="${esc(freeBoxTemplate.fontFamily)}" font-weight="${esc(freeBoxTemplate.fontWeight)}" font-size="${fitted.fontSize.toFixed(1)}" fill="${esc(freeTextCol)}">${esc(fitted.lines[i])}</text>`
           );
         }
       } else {
@@ -766,7 +784,7 @@
           for (let i = 0; i < fitted.lines.length; i++) {
             const ly = startY + i * fitted.lineHeight;
             gridInner.push(
-              `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="${esc(normalBoxTemplate.fontFamily)}" font-weight="${esc(normalBoxTemplate.fontWeight)}" font-size="${fitted.fontSize.toFixed(1)}" fill="${esc(cellTextColor)}">${esc(fitted.lines[i])}</text>`
+              `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" text-rendering="geometricPrecision" font-family="${esc(normalBoxTemplate.fontFamily)}" font-weight="${esc(normalBoxTemplate.fontWeight)}" font-size="${fitted.fontSize.toFixed(1)}" fill="${esc(cellTextColor)}">${esc(fitted.lines[i])}</text>`
             );
           }
         }
@@ -823,7 +841,7 @@
       }
     }
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_W} ${CARD_H}" width="100%" height="100%" class="bingo-card-svg" role="img" aria-label="Bingo Karte ${card.index}">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_W} ${CARD_H}" width="100%" height="100%" class="bingo-card-svg" text-rendering="geometricPrecision" role="img" aria-label="Bingo Karte ${card.index}">
   <defs>${defs.join('\n')}</defs>
   ${layers.join('\n  ')}
 </svg>`;
@@ -832,6 +850,7 @@
   return {
     CARD_W,
     CARD_H,
+    FONT_GROUPS,
     FONT_PRESETS,
     clearMeasureCache,
     measureText,

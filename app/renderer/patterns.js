@@ -365,7 +365,8 @@
     const highlightColor = shadeHex(fill, 0.35);
 
     const gradId = `banner-grad-${uid}`;
-    const tailGradId = `tail-grad-${uid}`;
+    const tailLeftGradId = `tail-l-grad-${uid}`;
+    const tailRightGradId = `tail-r-grad-${uid}`;
     const shadowId = `banner-shadow-${uid}`;
 
     if (style === 'minimal') {
@@ -373,36 +374,46 @@
     }
 
     const defs = `
-      <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="${esc(shadeHex(fill, 0.1))}"/>
-        <stop offset="50%" stop-color="${esc(fill)}"/>
-        <stop offset="100%" stop-color="${esc(fillEnd)}"/>
+      <radialGradient id="${gradId}" cx="48%" cy="32%" r="72%" fx="48%" fy="25%">
+        <stop offset="0%" stop-color="${esc(shadeHex(fill, 0.2))}"/>
+        <stop offset="48%" stop-color="${esc(shadeHex(fill, 0.04))}"/>
+        <stop offset="85%" stop-color="${esc(shadeHex(fill, -0.09))}"/>
+        <stop offset="100%" stop-color="${esc(shadeHex(fill, -0.17))}"/>
+      </radialGradient>
+      <linearGradient id="${tailLeftGradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${esc(shadeHex(tailFill, 0.08))}"/>
+        <stop offset="65%" stop-color="${esc(tailFill)}"/>
+        <stop offset="100%" stop-color="${esc(shadeHex(tailFill, -0.28))}"/>
       </linearGradient>
-      <linearGradient id="${tailGradId}" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="${esc(tailFill)}"/>
-        <stop offset="100%" stop-color="${esc(shadeHex(tailFill, -0.15))}"/>
+      <linearGradient id="${tailRightGradId}" x1="100%" y1="0%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="${esc(shadeHex(tailFill, 0.08))}"/>
+        <stop offset="65%" stop-color="${esc(tailFill)}"/>
+        <stop offset="100%" stop-color="${esc(shadeHex(tailFill, -0.28))}"/>
       </linearGradient>
-      <filter id="${shadowId}" x="-8%" y="-12%" width="116%" height="135%">
-        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.34"/>
+      <filter id="${shadowId}" x="-8%" y="-14%" width="116%" height="140%">
+        <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2a0a0c" flood-opacity="0.32"/>
       </filter>
     `;
 
     if (style === 'ribbon-3d') {
-      // Exact 3D notched ribbon matching the uploaded Ugly Christmas Sweater image
+      // Soft, matte-satin organic ribbon with gentle cloth drape and seamless warm antique-gold shading
       const markup = `
         <g class="bingo-banner-ribbon" filter="url(#${shadowId})">
-          <!-- Left notched ribbon tail -->
-          <polygon points="8,58 76,58 76,178 8,178 28,118" fill="url(#${tailGradId})" stroke="${esc(borderColor)}" stroke-width="1.5"/>
-          <!-- Right notched ribbon tail -->
-          <polygon points="792,58 724,58 724,178 792,178 772,118" fill="url(#${tailGradId})" stroke="${esc(borderColor)}" stroke-width="1.5"/>
-          <!-- Fold creases under main banner -->
-          <polygon points="52,194 76,178 52,178" fill="${esc(foldColor)}"/>
-          <polygon points="748,194 724,178 748,178" fill="${esc(foldColor)}"/>
-          <!-- Main golden banner body -->
-          <rect x="52" y="38" width="696" height="156" rx="4" fill="url(#${gradId})" stroke="${esc(borderColor)}" stroke-width="2"/>
-          <!-- Soft metallic inner bevel highlight -->
-          <line x1="56" y1="42" x2="744" y2="42" stroke="${esc(highlightColor)}" stroke-width="2.5" opacity="0.65"/>
-          <line x1="56" y1="190" x2="744" y2="190" stroke="${esc(borderColor)}" stroke-width="1.5" opacity="0.5"/>
+          <!-- Left organic notched ribbon tail -->
+          <path d="M10,59 Q44,54 78,56 L78,176 Q44,180 10,175 Q24,146 31,117 Q24,88 10,59 Z"
+                fill="url(#${tailLeftGradId})" stroke="${esc(borderColor)}" stroke-width="0.8" stroke-opacity="0.4"/>
+          <!-- Right organic notched ribbon tail -->
+          <path d="M790,59 Q756,54 722,56 L722,176 Q756,180 790,175 Q776,146 769,117 Q776,88 790,59 Z"
+                fill="url(#${tailRightGradId})" stroke="${esc(borderColor)}" stroke-width="0.8" stroke-opacity="0.4"/>
+          <!-- Soft tucked fold creases under main banner -->
+          <path d="M52,192 Q64,186 78,176 L52,176 Z" fill="${esc(foldColor)}" opacity="0.58"/>
+          <path d="M748,192 Q736,186 722,176 L748,176 Z" fill="${esc(foldColor)}" opacity="0.58"/>
+          <!-- Main gently draped matte-satin ribbon body -->
+          <path d="M52,41 Q220,35 400,37 Q580,39 748,41 Q751,116 748,192 Q580,196 400,194 Q220,192 52,192 Q49,116 52,41 Z"
+                fill="url(#${gradId})" stroke="${esc(borderColor)}" stroke-width="0.9" stroke-opacity="0.34"/>
+          <!-- Delicate warm top-edge catchlight following cloth curve -->
+          <path d="M60,44 Q225,38 400,40 Q575,42 740,44"
+                fill="none" stroke="${esc(highlightColor)}" stroke-width="1.6" stroke-linecap="round" opacity="0.48"/>
         </g>
       `;
       return { defs, markup };
@@ -444,32 +455,75 @@
   }
 
   /**
-   * Hand-crafted holly leaves + 3 glossy red berries sprig SVG group.
-   * Uses a single clean transform so it renders identically across Chromium, PDF, Inkscape & ImageMagick.
+   * Natural botanical holly leaves + 3 softly shaded red berries sprig.
+   * Uses layered evergreen gradients, subtle branching leaf veins, split-leaf shading,
+   * and radial-shaded berries with calyx dots for a warm, organic hand-illustrated feel.
    */
-  function hollySprig(x, y, flipX) {
+  function hollySprig(x, y, flipX, uid) {
     const tf = flipX ? `translate(${x} ${y}) scale(-1 1)` : `translate(${x} ${y})`;
+    const u = esc(uid || 'h');
     return `
       <g transform="${tf}">
-        <!-- Upper-right spiky holly leaf (pointing along banner top-left) -->
-        <path d="M2,-2 C12,-20 26,-34 48,-40 C42,-26 48,-16 58,-8 C44,-2 38,8 34,20 C22,12 12,8 2,-2 Z"
-              fill="#3d912f" stroke="#183c12" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M6,-3 Q26,-16 48,-24" fill="none" stroke="#83cc6a" stroke-width="1.8" stroke-linecap="round"/>
-        <!-- Lower-left spiky holly leaf (overlapping left ribbon tail) -->
-        <path d="M-2,2 C-20,6 -36,16 -52,30 C-38,28 -28,36 -24,48 C-14,36 -4,30 10,30 C4,20 2,12 -2,2 Z"
-              fill="#47a136" stroke="#183c12" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M-4,5 Q-20,16 -40,26" fill="none" stroke="#8cd673" stroke-width="1.8" stroke-linecap="round"/>
-        <!-- Small upper-left accent holly leaf -->
-        <path d="M-4,-4 C-14,-20 -26,-28 -42,-26 C-34,-16 -36,-6 -44,2 C-30,4 -20,6 -4,-4 Z"
-              fill="#2f7624" stroke="#183c12" stroke-width="2.4" stroke-linejoin="round"/>
-        <!-- 3 glossy red berries -->
-        <circle cx="-6" cy="4" r="9" fill="#d91c2b" stroke="#6c0d16" stroke-width="2.2"/>
-        <circle cx="9" cy="1" r="9" fill="#e52434" stroke="#6c0d16" stroke-width="2.2"/>
-        <circle cx="2" cy="14" r="9.2" fill="#cc1827" stroke="#6c0d16" stroke-width="2.2"/>
-        <!-- Specular highlights on berries -->
-        <circle cx="-9" cy="1" r="2.4" fill="#ffa3ab"/>
-        <circle cx="6" cy="-2" r="2.4" fill="#ffa3ab"/>
-        <circle cx="-1" cy="11" r="2.5" fill="#ffa3ab"/>
+        <defs>
+          <linearGradient id="holly-leaf-a-${u}" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#214d20"/>
+            <stop offset="52%" stop-color="#356b2c"/>
+            <stop offset="100%" stop-color="#53853f"/>
+          </linearGradient>
+          <linearGradient id="holly-leaf-b-${u}" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#285925"/>
+            <stop offset="55%" stop-color="#3e7532"/>
+            <stop offset="100%" stop-color="#5b8b44"/>
+          </linearGradient>
+          <linearGradient id="holly-leaf-c-${u}" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#193d1a"/>
+            <stop offset="100%" stop-color="#32632a"/>
+          </linearGradient>
+          <radialGradient id="holly-berry-${u}" cx="35%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#ff8f96"/>
+            <stop offset="30%" stop-color="#e32634"/>
+            <stop offset="78%" stop-color="#c41623"/>
+            <stop offset="100%" stop-color="#8c0e18"/>
+          </radialGradient>
+          <filter id="holly-shadow-${u}" x="-25%" y="-25%" width="155%" height="155%">
+            <feDropShadow dx="1.5" dy="3" stdDeviation="2.6" flood-color="#3d1e04" flood-opacity="0.34"/>
+          </filter>
+        </defs>
+        <g filter="url(#holly-shadow-${u})">
+          <!-- Tucked back upper-left leaf for natural depth -->
+          <path d="M-3,-3 C-10,-16 -22,-25 -38,-25 C-32,-17 -34,-8 -42,-1 C-30,1 -20,4 -3,-3 Z"
+                fill="url(#holly-leaf-c-${u})" stroke="#163315" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M-6,-4 Q-19,-13 -33,-20" fill="none" stroke="#6c9a57" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+
+          <!-- Sweeping upper-right holly leaf (asymmetrical botanical lobes) -->
+          <path d="M2,-1 C10,-17 24,-31 49,-39 C43,-27 45,-19 57,-13 C46,-6 43,3 45,13 C34,9 26,13 21,21 C14,12 8,7 2,-1 Z"
+                fill="url(#holly-leaf-a-${u})" stroke="#1a3b18" stroke-width="1.3" stroke-linejoin="round"/>
+          <!-- Sunlit upper half overlay for organic 3D fold along midrib -->
+          <path d="M4,-2 C12,-16 25,-29 47,-37 C35,-24 22,-13 4,-2 Z" fill="#7ab05f" opacity="0.18"/>
+          <!-- Delicate midrib & side veins -->
+          <path d="M5,-2 Q25,-16 46,-34" fill="none" stroke="#96c47b" stroke-width="1.3" stroke-linecap="round" opacity="0.52"/>
+          <path d="M18,-11 Q26,-19 32,-21 M27,-18 Q36,-16 44,-14 M19,-9 Q26,-2 33,2" fill="none" stroke="#8ab870" stroke-width="0.9" stroke-linecap="round" opacity="0.4"/>
+
+          <!-- Natural curved lower-left holly leaf -->
+          <path d="M-1,2 C-17,4 -34,13 -51,28 C-38,26 -32,33 -30,45 C-20,36 -11,33 -1,35 C4,25 7,17 -1,2 Z"
+                fill="url(#holly-leaf-b-${u})" stroke="#1a3b18" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M-3,4 C-18,6 -33,14 -48,27 C-32,19 -17,12 -3,4 Z" fill="#8bc26f" opacity="0.17"/>
+          <path d="M-4,5 Q-22,15 -45,26" fill="none" stroke="#99c77e" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+          <path d="M-16,12 Q-24,13 -31,15 M-24,17 Q-23,25 -25,33 M-13,13 Q-10,21 -9,27" fill="none" stroke="#8bb871" stroke-width="0.9" stroke-linecap="round" opacity="0.38"/>
+
+          <!-- 3 naturally shaded glossy red holly berries -->
+          <circle cx="-6" cy="5" r="8.6" fill="url(#holly-berry-${u})" stroke="#6b0a12" stroke-width="0.9"/>
+          <circle cx="9.5" cy="1.5" r="8.4" fill="url(#holly-berry-${u})" stroke="#6b0a12" stroke-width="0.9"/>
+          <circle cx="2" cy="14.5" r="8.9" fill="url(#holly-berry-${u})" stroke="#6b0a12" stroke-width="0.9"/>
+          <!-- Soft natural berry specular glints -->
+          <ellipse cx="-8.5" cy="2" rx="2.4" ry="1.6" transform="rotate(-25 -8.5 2)" fill="#ffd1d4" opacity="0.72"/>
+          <ellipse cx="7" cy="-1.2" rx="2.3" ry="1.5" transform="rotate(-25 7 -1.2)" fill="#ffd1d4" opacity="0.72"/>
+          <ellipse cx="-0.5" cy="11.5" rx="2.5" ry="1.6" transform="rotate(-25 -0.5 11.5)" fill="#ffd1d4" opacity="0.72"/>
+          <!-- Tiny botanical calyx dots -->
+          <circle cx="-8.5" cy="9.5" r="1" fill="#3a0509" opacity="0.55"/>
+          <circle cx="13" cy="5" r="1" fill="#3a0509" opacity="0.55"/>
+          <circle cx="3.5" cy="19.5" r="1" fill="#3a0509" opacity="0.55"/>
+        </g>
       </g>
     `;
   }
@@ -499,15 +553,15 @@
   /**
    * Build banner decorations (rendered above the banner so holly overlaps the corner cleanly).
    */
-  function buildDecorationSvg(decorationType, accentColor) {
+  function buildDecorationSvg(decorationType, accentColor, uid) {
     switch (decorationType) {
       case 'holly-left':
-        return `<g class="bingo-deco-holly">${hollySprig(68, 46, false)}</g>`;
+        return `<g class="bingo-deco-holly">${hollySprig(68, 46, false, uid)}</g>`;
       case 'holly-both':
         return `
           <g class="bingo-deco-holly">
-            ${hollySprig(68, 46, false)}
-            ${hollySprig(732, 46, true)}
+            ${hollySprig(68, 46, false, (uid || '') + 'l')}
+            ${hollySprig(732, 46, true, (uid || '') + 'r')}
           </g>
         `;
       case 'snowflakes-corners':

@@ -48,7 +48,7 @@
       btnClose: document.getElementById('btnCloseDesignModal')
     };
 
-    // Populate dropdowns from Patterns module
+    // Populate dropdowns from Patterns & Renderer modules
     el.pattern.innerHTML = Patterns.PATTERN_LIST.map(
       (p) => `<option value="${p.id}">${p.label}</option>`
     ).join('');
@@ -58,6 +58,15 @@
     el.decoration.innerHTML = Patterns.DECORATION_LIST.map(
       (d) => `<option value="${d.id}">${d.label}</option>`
     ).join('');
+
+    const fontOptionsHtml = Renderer.FONT_GROUPS.map(
+      (g) =>
+        `<optgroup label="${g.group}">${g.fonts
+          .map((f) => `<option value="${f.id}">${f.label}</option>`)
+          .join('')}</optgroup>`
+    ).join('');
+    el.titleFont.innerHTML = fontOptionsHtml;
+    el.cellFont.innerHTML = fontOptionsHtml;
 
     let editingId = null;
     let pickedImagePath = null;
@@ -134,9 +143,22 @@
       };
     }
 
-    function updatePreview() {
+    async function updatePreview() {
       el.patOpacityVal.textContent = `${el.patOpacity.value}%`;
       el.gridRadiusVal.textContent = `${el.gridRadius.value}px`;
+      if (document.fonts && document.fonts.load) {
+        const tf = Renderer.FONT_PRESETS[el.titleFont.value];
+        const cf = Renderer.FONT_PRESETS[el.cellFont.value];
+        const loads = [];
+        if (tf) loads.push(document.fonts.load(`700 24px ${tf.family.split(',')[0].trim()}`));
+        if (cf) loads.push(document.fonts.load(`400 18px ${cf.family.split(',')[0].trim()}`));
+        if (loads.length) {
+          try {
+            await Promise.all(loads);
+            Renderer.clearMeasureCache();
+          } catch (_) {}
+        }
+      }
       const draft = buildDraftDesign();
       const sampleCard = getSampleCard();
       const sampleOpts = Object.assign({}, getSampleOptions(), {

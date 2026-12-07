@@ -1,69 +1,52 @@
-/* Bundled Offline Fonts */
-@font-face {
-  font-family: 'Open Sans Condensed';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/OpenSans-CondBold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Roboto Condensed';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/RobotoCondensed-Bold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Comfortaa';
-  font-weight: 400;
-  font-style: normal;
-  src: url('../assets/fonts/Comfortaa-Regular.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Comfortaa';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/Comfortaa-Bold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Lato';
-  font-weight: 400;
-  font-style: normal;
-  src: url('../assets/fonts/Lato-Regular.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Lato';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/Lato-Bold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Lato';
-  font-weight: 900;
-  font-style: normal;
-  src: url('../assets/fonts/Lato-Black.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Lobster Two';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/LobsterTwo-Bold.otf') format('opentype');
-}
-@font-face {
-  font-family: 'Cabin';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/Cabin-Bold.otf') format('opentype');
-}
-@font-face {
-  font-family: 'EB Garamond';
-  font-weight: 400;
-  font-style: normal;
-  src: url('../assets/fonts/EBGaramond12-Regular.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'EB Garamond';
-  font-weight: 700;
-  font-style: normal;
-  src: url('../assets/fonts/EBGaramond12-Bold.ttf') format('truetype');
+/* Bundled Offline Fonts (21 German-complete families, Regular + Bold) */
+@font-face { font-family: 'Mountains of Christmas'; font-weight: 400; font-style: normal; src: url('../assets/fonts/mountains-of-christmas-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Mountains of Christmas'; font-weight: 700; font-style: normal; src: url('../assets/fonts/mountains-of-christmas-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Bree Serif'; font-weight: 400; font-style: normal; src: url('../assets/fonts/bree-serif-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Bree Serif'; font-weight: 700; font-style: normal; src: url('../assets/fonts/bree-serif-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lobster Two'; font-weight: 400; font-style: normal; src: url('../assets/fonts/LobsterTwo-Regular.otf') format('opentype'); }
+@font-face { font-family: 'Lobster Two'; font-weight: 700; font-style: normal; src: url('../assets/fonts/LobsterTwo-Bold.otf') format('opentype'); }
+@font-face { font-family: 'Fredoka'; font-weight: 400; font-style: normal; src: url('../assets/fonts/fredoka-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 700; font-style: normal; src: url('../assets/fonts/fredoka-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Amatic SC'; font-weight: 400; font-style: normal; src: url('../assets/fonts/amatic-sc-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Amatic SC'; font-weight: 700; font-style: normal; src: url('../assets/fonts/amatic-sc-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pacifico'; font-weight: 400; font-style: normal; src: url('../assets/fonts/pacifico-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pacifico'; font-weight: 700; font-style: normal; src: url('../assets/fonts/pacifico-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 400; font-style: normal; src: url('../assets/fonts/oswald-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 700; font-style: normal; src: url('../assets/fonts/oswald-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Open Sans Condensed'; font-weight: 400; font-style: normal; src: url('../assets/fonts/OpenSans-CondBold.ttf') format('truetype'); }
+@font-face { font-family: 'Open Sans Condensed'; font-weight: 700; font-style: normal; src: url('../assets/fonts/OpenSans-CondBold.ttf') format('truetype'); }
+@font-face { font-family: 'Playfair Display'; font-weight: 400; font-style: normal; src: url('../assets/fonts/playfair-display-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-weight: 700; font-style: normal; src: url('../assets/fonts/playfair-display-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lora'; font-weight: 400; font-style: normal; src: url('../assets/fonts/lora-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lora'; font-weight: 700; font-style: normal; src: url('../assets/fonts/lora-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Merriweather'; font-weight: 400; font-style: normal; src: url('../assets/fonts/merriweather-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Merriweather'; font-weight: 700; font-style: normal; src: url('../assets/fonts/merriweather-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 400; font-style: normal; src: url('../assets/fonts/eb-garamond-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 700; font-style: normal; src: url('../assets/fonts/eb-garamond-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Comfortaa'; font-weight: 400; font-style: normal; src: url('../assets/fonts/Comfortaa-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Comfortaa'; font-weight: 700; font-style: normal; src: url('../assets/fonts/Comfortaa-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; font-style: normal; src: url('../assets/fonts/poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 700; font-style: normal; src: url('../assets/fonts/poppins-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Quicksand'; font-weight: 400; font-style: normal; src: url('../assets/fonts/quicksand-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Quicksand'; font-weight: 700; font-style: normal; src: url('../assets/fonts/quicksand-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lato'; font-weight: 400; font-style: normal; src: url('../assets/fonts/Lato-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Lato'; font-weight: 700; font-style: normal; src: url('../assets/fonts/Lato-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Lato'; font-weight: 900; font-style: normal; src: url('../assets/fonts/Lato-Black.ttf') format('truetype'); }
+@font-face { font-family: 'Cabin'; font-weight: 400; font-style: normal; src: url('../assets/fonts/Cabin-Regular.otf') format('opentype'); }
+@font-face { font-family: 'Cabin'; font-weight: 700; font-style: normal; src: url('../assets/fonts/Cabin-Bold.otf') format('opentype'); }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 400; font-style: normal; src: url('../assets/fonts/RobotoCondensed-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 700; font-style: normal; src: url('../assets/fonts/RobotoCondensed-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Patrick Hand'; font-weight: 400; font-style: normal; src: url('../assets/fonts/patrick-hand-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-weight: 700; font-style: normal; src: url('../assets/fonts/patrick-hand-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-weight: 400; font-style: normal; src: url('../assets/fonts/caveat-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-weight: 700; font-style: normal; src: url('../assets/fonts/caveat-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-weight: 400; font-style: normal; src: url('../assets/fonts/special-elite-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-weight: 700; font-style: normal; src: url('../assets/fonts/special-elite-latin-400-normal.woff2') format('woff2'); }
+
+/* Consistent geometric vector rendering across all SVG font sizes (prevents DirectWrite hinting jumps) */
+.bingo-card-svg text {
+  text-rendering: geometricPrecision;
+  font-synthesis: none;
 }
 
 :root {

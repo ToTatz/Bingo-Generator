@@ -81,4 +81,4 @@ Klicke in der App oben bei **Design** auf **„+ Neues Design“**. Dort kannst 
 - **`background.pattern`**: `christmas-silhouettes`, `snowflakes`, `confetti`, `stars`, `botanical`, `plaid`, `dots`, `diagonal-stripes`, `none`
 - **`banner.style`**: `ribbon-3d`, `rounded-pill`, `classic-frame`, `flat-bar`, `minimal`
 - **`banner.decoration`**: `holly-left`, `holly-both`, `snowflakes-corners`, `stars-corners`, `botanical-corners`, `none`
-- **`title.font` / `cell.font`**: `festive`, `condensed`, `script`, `serif`, `rounded`, `modern`, `friendly`
+- **`title.font` / `cell.font`**: `bree`, `christmas`, `festive`, `script`, `fredoka`, `pacifico`, `amatic`, `oswald`, `playfair`, `lora`, `merriweather`, `serif`, `rounded`, `poppins`, `quicksand`, `modern`, `friendly`, `condensed`, `patrick`, `caveat`, `typewriter`

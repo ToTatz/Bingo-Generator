@@ -159,17 +159,53 @@ function getEmbeddedFontsCss() {
   if (cachedEmbeddedFontsCss) return cachedEmbeddedFontsCss;
   const fontsDir = path.join(__dirname, 'assets', 'fonts');
   const fontSpecs = [
+    // Festive & Display
+    { family: 'Mountains of Christmas', weight: '400', file: 'mountains-of-christmas-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Mountains of Christmas', weight: '700', file: 'mountains-of-christmas-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Bree Serif', weight: '400', file: 'bree-serif-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Bree Serif', weight: '700', file: 'bree-serif-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Lobster Two', weight: '400', file: 'LobsterTwo-Regular.otf', fmt: 'opentype' },
+    { family: 'Lobster Two', weight: '700', file: 'LobsterTwo-Bold.otf', fmt: 'opentype' },
+    { family: 'Fredoka', weight: '400', file: 'fredoka-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Fredoka', weight: '700', file: 'fredoka-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Amatic SC', weight: '400', file: 'amatic-sc-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Amatic SC', weight: '700', file: 'amatic-sc-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Pacifico', weight: '400', file: 'pacifico-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Pacifico', weight: '700', file: 'pacifico-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Oswald', weight: '400', file: 'oswald-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Oswald', weight: '700', file: 'oswald-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Open Sans Condensed', weight: '400', file: 'OpenSans-CondBold.ttf', fmt: 'truetype' },
     { family: 'Open Sans Condensed', weight: '700', file: 'OpenSans-CondBold.ttf', fmt: 'truetype' },
-    { family: 'Roboto Condensed', weight: '700', file: 'RobotoCondensed-Bold.ttf', fmt: 'truetype' },
+    // Classic Serif
+    { family: 'Playfair Display', weight: '400', file: 'playfair-display-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Playfair Display', weight: '700', file: 'playfair-display-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Lora', weight: '400', file: 'lora-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Lora', weight: '700', file: 'lora-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Merriweather', weight: '400', file: 'merriweather-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Merriweather', weight: '700', file: 'merriweather-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'EB Garamond', weight: '400', file: 'eb-garamond-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'EB Garamond', weight: '700', file: 'eb-garamond-latin-700-normal.woff2', fmt: 'woff2' },
+    // Modern & Clean Sans
     { family: 'Comfortaa', weight: '400', file: 'Comfortaa-Regular.ttf', fmt: 'truetype' },
     { family: 'Comfortaa', weight: '700', file: 'Comfortaa-Bold.ttf', fmt: 'truetype' },
+    { family: 'Poppins', weight: '400', file: 'poppins-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Poppins', weight: '700', file: 'poppins-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Quicksand', weight: '400', file: 'quicksand-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Quicksand', weight: '700', file: 'quicksand-latin-700-normal.woff2', fmt: 'woff2' },
     { family: 'Lato', weight: '400', file: 'Lato-Regular.ttf', fmt: 'truetype' },
     { family: 'Lato', weight: '700', file: 'Lato-Bold.ttf', fmt: 'truetype' },
     { family: 'Lato', weight: '900', file: 'Lato-Black.ttf', fmt: 'truetype' },
-    { family: 'Lobster Two', weight: '700', file: 'LobsterTwo-Bold.otf', fmt: 'opentype' },
+    { family: 'Cabin', weight: '400', file: 'Cabin-Regular.otf', fmt: 'opentype' },
     { family: 'Cabin', weight: '700', file: 'Cabin-Bold.otf', fmt: 'opentype' },
-    { family: 'EB Garamond', weight: '400', file: 'EBGaramond12-Regular.ttf', fmt: 'truetype' },
-    { family: 'EB Garamond', weight: '700', file: 'EBGaramond12-Bold.ttf', fmt: 'truetype' }
+    { family: 'Roboto Condensed', weight: '400', file: 'RobotoCondensed-Regular.ttf', fmt: 'truetype' },
+    { family: 'Roboto Condensed', weight: '700', file: 'RobotoCondensed-Bold.ttf', fmt: 'truetype' },
+    // Handwriting & Retro
+    { family: 'Patrick Hand', weight: '400', file: 'patrick-hand-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Patrick Hand', weight: '700', file: 'patrick-hand-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Caveat', weight: '400', file: 'caveat-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Caveat', weight: '700', file: 'caveat-latin-700-normal.woff2', fmt: 'woff2' },
+    { family: 'Special Elite', weight: '400', file: 'special-elite-latin-400-normal.woff2', fmt: 'woff2' },
+    { family: 'Special Elite', weight: '700', file: 'special-elite-latin-400-normal.woff2', fmt: 'woff2' }
   ];
 
   const rules = [];
@@ -342,6 +378,10 @@ html, body {
   width: auto;
   height: auto;
   display: block;
+}
+.card-slot svg text {
+  text-rendering: geometricPrecision;
+  font-synthesis: none;
 }
 .call-sheet-page {
   display: block;

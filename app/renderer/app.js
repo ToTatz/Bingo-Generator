@@ -23,22 +23,23 @@
     },
     banner: {
       style: 'ribbon-3d',
-      fill: '#d79e49',
-      fillEnd: '#c28430',
-      tailFill: '#ad7022',
-      borderColor: '#8c5614',
+      fill: '#d49b46',
+      fillEnd: '#bc802d',
+      tailFill: '#a96e23',
+      borderColor: '#7f4d14',
       decoration: 'holly-left'
     },
     title: {
-      font: 'festive',
-      fontWeight: '700',
-      color: '#334712',
-      strokeColor: '#f4e39c',
-      strokeWidth: 4.2,
+      font: 'bree',
+      fontWeight: '400',
+      color: '#334b19',
+      colorEnd: '#21330f',
+      strokeColor: '#eed796',
+      strokeWidth: 2.4,
       shadow: true,
-      shadowColor: '#2a1b04',
-      shadowOpacity: 0.3,
-      letterSpacing: '0.6px'
+      shadowColor: '#4a2c06',
+      shadowOpacity: 0.24,
+      letterSpacing: '0.3px'
     },
     grid: {
       borderColor: '#5a7a75',
@@ -177,6 +178,30 @@
   let toastTimer = null;
   let embeddedFontsCssCache = null;
 
+  function populateFontSelect(selectEl) {
+    const groupsHtml = Renderer.FONT_GROUPS.map(
+      (g) =>
+        `<optgroup label="${g.group}">${g.fonts
+          .map((f) => `<option value="${f.id}">${f.label}</option>`)
+          .join('')}</optgroup>`
+    ).join('');
+    selectEl.innerHTML = `<option value="theme">Design-Standard</option>${groupsHtml}`;
+  }
+
+  async function ensureFontReady(fontKey) {
+    if (!document.fonts || !document.fonts.load) return;
+    const preset = Renderer.FONT_PRESETS[fontKey];
+    if (!preset) return;
+    const primary = preset.family.split(',')[0].trim();
+    try {
+      await Promise.all([
+        document.fonts.load(`400 18px ${primary}`),
+        document.fonts.load(`700 24px ${primary}`)
+      ]);
+      Renderer.clearMeasureCache();
+    } catch (_) {}
+  }
+
   function showToast(message, actionLabel, onAction) {
     if (toastTimer) clearTimeout(toastTimer);
     dom.toast.innerHTML = '';
@@ -294,10 +319,14 @@
       `;
       tile.querySelector('.design-name').textContent = d.name;
 
-      tile.addEventListener('click', (e) => {
+      tile.addEventListener('click', async (e) => {
         if (e.target.closest('.design-tile-actions')) return;
         state.designId = d.id;
         renderDesignGallery();
+        await Promise.all([
+          ensureFontReady(d.title && d.title.font),
+          ensureFontReady(d.cell && d.cell.font)
+        ]);
         renderActiveViews();
       });
 
@@ -546,8 +575,9 @@
     renderActiveViews();
   });
 
-  dom.selectTitleFont.addEventListener('change', () => {
+  dom.selectTitleFont.addEventListener('change', async () => {
     state.titleFontOverride = dom.selectTitleFont.value;
+    await ensureFontReady(state.titleFontOverride);
     renderActiveViews();
   });
 
@@ -673,8 +703,9 @@
     regenerate(false);
   });
 
-  dom.selectCellFont.addEventListener('change', () => {
+  dom.selectCellFont.addEventListener('change', async () => {
     state.cellFontOverride = dom.selectCellFont.value;
+    await ensureFontReady(state.cellFontOverride);
     renderActiveViews();
   });
 
@@ -966,17 +997,24 @@
 
   // Boot!
   async function init() {
+    populateFontSelect(dom.selectTitleFont);
+    populateFontSelect(dom.selectCellFont);
     syncControlsFromState();
     await loadDesignsFromDisk(false);
     renderDesignGallery();
     regenerate(true);
 
-    // Re-measure & re-render once bundled web fonts finish loading so text wrapping is 100% pixel-exact
+    // Ensure active theme fonts are loaded and re-measure for pixel-exact wrapping
+    const active = getActiveDesign();
+    await Promise.all([
+      ensureFontReady(active.title && active.title.font),
+      ensureFontReady(active.cell && active.cell.font)
+    ]);
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
-      Renderer.clearMeasureCache();
-      renderActiveViews();
     }
+    Renderer.clearMeasureCache();
+    renderActiveViews();
   }
 
   init();
